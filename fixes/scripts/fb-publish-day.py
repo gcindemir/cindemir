@@ -12,7 +12,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-ROOT = Path("/workspace")
+ROOT = Path(__file__).resolve().parents[2]
 CAL = ROOT / "fixes/facebook-content-calendar.json"
 COVER = ROOT / "fixes/assets/fb-cover-cindemir.png"
 LOGO = ROOT / "fixes/assets/fb-logo.jpg"

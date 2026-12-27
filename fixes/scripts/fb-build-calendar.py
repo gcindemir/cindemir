@@ -5,7 +5,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path("/workspace")
+ROOT = Path(__file__).resolve().parents[2]
 URLS = json.loads((ROOT / "fixes/facebook-all-urls.json").read_text())
 EXISTING = json.loads((ROOT / "fixes/facebook-articles.json").read_text())
 OUT = ROOT / "fixes/facebook-content-calendar.json"

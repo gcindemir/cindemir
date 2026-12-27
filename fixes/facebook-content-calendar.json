@@ -23,10 +23,10 @@
   },
   "stats": {
     "published_day1": 5,
-    "scheduled_posts": 4,
-    "queued_posts": 4,
+    "scheduled_posts": 11,
+    "queued_posts": 11,
     "failed_posts": 0,
-    "date_range": "2026-07-18 → 2026-10-11",
+    "date_range": "2026-07-18 → 2026-10-13",
     "published_posts": 425,
     "last_publish_run": "2026-10-27T07:03:39.517331+00:00"
   },
@@ -4161,6 +4161,76 @@
           "url": "https://cindemirlaw.com/tourist-bought-misrepresented-carpet-turkey/",
           "summary": "Practical English guidance from Cindemir Law Office for foreign clients dealing with Turkish law.\n\nPractical English guidance for foreign tourists after buying a misrepresented carpet in Turkey, including evidence, complaints and possible remedies.\n\nRead the full article:\nhttps://cindemirlaw.com/tourist-bought-misrepresented-carpet-turkey/",
           "scheduled_at": "2026-10-11T17:30:00+03:00",
+          "status": "scheduled"
+        },
+        {
+          "id": "d86-5",
+          "title": "Accused of Theft at an Airport in Turkey? A Guide for Foreign Travellers",
+          "url": "https://cindemirlaw.com/airport-theft-allegations-in-turkey/",
+          "summary": "Airport detention or customs issues can escalate quickly for foreign travellers in Türkiye.\n\nAccused of theft at a Turkish airport? Learn how Turkish law treats duty-free incidents, mistaken luggage, possible penalties and travel bans.\n\nRead the full article:\nhttps://cindemirlaw.com/airport-theft-allegations-in-turkey/",
+          "scheduled_at": "2026-10-11T20:00:00+03:00",
+          "status": "scheduled"
+        }
+      ]
+    },
+    {
+      "day": 87,
+      "date": "2026-10-12",
+      "status": "scheduled",
+      "posts": [
+        {
+          "id": "d87-1",
+          "title": "Enforcing an Algerian Court Judgment in Türkiye: Finality, Evidence and Procedure",
+          "url": "https://cindemirlaw.com/enforcing-an-algerian-court-judgment-in-turkiye/",
+          "summary": "Practical English guidance from Cindemir Law Office for foreign clients dealing with Turkish law.\n\nThe Türkiye–Algeria treaty, evidence of finality and service, apostilles, and Turkish decisions on enforcing Algerian court judgments.\n\nRead the full article:\nhttps://cindemirlaw.com/enforcing-an-algerian-court-judgment-in-turkiye/",
+          "scheduled_at": "2026-10-12T10:00:00+03:00",
+          "status": "scheduled"
+        },
+        {
+          "id": "d87-2",
+          "title": "Cross-Border Crypto Fraud in Türkiye and the Prosecutor’s Duty to Investigate",
+          "url": "https://cindemirlaw.com/cross-border-crypto-fraud-investigation-in-turkiye/",
+          "summary": "Crypto-asset disputes and fraud in Türkiye sit at the intersection of criminal, civil and regulatory law.\n\nHow Turkish prosecutors may have a duty to investigate cross-border crypto fraud, and what victims and companies should document.\n\nRead the full article:\nhttps://cindemirlaw.com/cross-border-crypto-fraud-investigation-in-turkiye/",
+          "scheduled_at": "2026-10-12T12:30:00+03:00",
+          "status": "scheduled"
+        },
+        {
+          "id": "d87-3",
+          "title": "Türkiye’s Constitutional Court Annuls Key Regulatory Powers of the Capital Markets Board over Crypto-Assets",
+          "url": "https://cindemirlaw.com/turkiye-constitutional-court-crypto-asset-regulation-2026/",
+          "summary": "Crypto-asset disputes and fraud in Türkiye sit at the intersection of criminal, civil and regulatory law.\n\nTürkiye’s Constitutional Court annulled selected crypto-asset rules under Law No. 7518. Explore the ruling and its September 2027 effect.\n\nRead the full article:\nhttps://cindemirlaw.com/turkiye-constitutional-court-crypto-asset-regulation-2026/",
+          "scheduled_at": "2026-10-12T15:00:00+03:00",
+          "status": "scheduled"
+        },
+        {
+          "id": "d87-4",
+          "title": "Establishing a Liaison Office in Turkey",
+          "url": "https://cindemir.av.tr/en/liaison-office-establishment-in-turkey/",
+          "summary": "Practical English guidance from Cindemir Law Office for foreign clients dealing with Turkish law.\n\nLiaison office establishment in Turkey: permitted activities, application documents and the applicable company-law framework.\n\nRead the full article:\nhttps://cindemir.av.tr/en/liaison-office-establishment-in-turkey/",
+          "scheduled_at": "2026-10-12T17:30:00+03:00",
+          "status": "scheduled"
+        },
+        {
+          "id": "d87-5",
+          "title": "Foreign Nationals in Istanbul Prisons: Consular Access, Family Visits and Legal Assistance",
+          "url": "https://cindemirlaw.com/foreign-nationals-istanbul-prisons-consular-access/",
+          "summary": "Visiting or assisting a foreign detainee in a Turkish prison requires procedure-aware counsel.\n\nConsular access, family visits and the right to legal assistance for foreign nationals in Istanbul prisons under Turkish and international law.\n\nRead the full article:\nhttps://cindemirlaw.com/foreign-nationals-istanbul-prisons-consular-access/",
+          "scheduled_at": "2026-10-12T20:00:00+03:00",
+          "status": "scheduled"
+        }
+      ]
+    },
+    {
+      "day": 88,
+      "date": "2026-10-13",
+      "status": "scheduled",
+      "posts": [
+        {
+          "id": "d88-1",
+          "title": "Compensation for Injuries on a Day-Trip Boat in Turkey",
+          "url": "https://cindemir.av.tr/en/compensation-day-trip-boat-accident-turkey/",
+          "summary": "Practical English guidance from Cindemir Law Office for foreign clients dealing with Turkish law.\n\nInjury or death on a day-trip boat in Turkey: boarding and disembarking, carrier responsibility, maritime passenger rules and evidence.\n\nRead the full article:\nhttps://cindemir.av.tr/en/compensation-day-trip-boat-accident-turkey/",
+          "scheduled_at": "2026-10-13T10:00:00+03:00",
           "status": "scheduled"
         }
       ]

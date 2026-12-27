@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd /workspace
+cd "$(dirname "$0")/../.."
 DAYS="${1:-43 44 45 46}"
 CDP_FLAG=""
 if [ "${FB_CDP:-}" = "1" ]; then
