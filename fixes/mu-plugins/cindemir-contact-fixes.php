@@ -342,17 +342,9 @@ final class Cindemir_Contact_Fixes {
 		$html = str_replace( '/contacts-2?lang=zh-hans', '/contacts/?lang=zh-hans', $html );
 		$html = self::rewrite_whatsapp_numbers( $html );
 		$html = self::strip_joinchat_markup( $html );
-		$next = preg_replace_callback(
-			'#(\shref=(["\']))(https?://(?:www\.)?cindemirlaw\.com)(/[^"\']*?)(\?[^"\']*lang=[^"\']*)(\2)#i',
-			function ( $m ) {
-				$path = isset( $m[4] ) ? rawurldecode( $m[4] ) : '';
-				if ( $path && ! preg_match( '/[А-Яа-яЁё]/u', $path ) && ! preg_match( '#^/fde#i', $path ) ) {
-					return $m[1] . $m[3] . user_trailingslashit( $path ) . $m[6];
-				}
-				return $m[0];
-			},
-			$html
-		);
+		// Keep ?lang= on canonical/hreflang. Stripping it made Russian articles
+		// canonicalize to the English URL and drop out of the index.
+		$next = $html;
 		return is_string( $next ) ? $next : $html;
 	}
 

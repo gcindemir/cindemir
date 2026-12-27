@@ -1843,7 +1843,8 @@ final class Cindemir_SEO_Fixes {
 	 * @return string
 	 */
 	public static function final_language_href_buffer( $html ) {
-		return self::rewrite_language_item_hrefs( $html );
+		$html = self::rewrite_language_item_hrefs( $html );
+		return self::fix_canonical_html( $html );
 	}
 
 	public static function rewrite_language_item_hrefs( $html ) {
