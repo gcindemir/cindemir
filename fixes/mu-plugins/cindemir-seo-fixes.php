@@ -39,6 +39,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Yoast Premium redirects /home/ and /ru/ before template_redirect. Catch them first.
+if ( PHP_SAPI !== 'cli' && empty( $_GET['cindemir_pull'] ) ) {
+	$cindemir_uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '';
+	if ( $cindemir_uri && false === strpos( $cindemir_uri, '/wp-admin' ) && false === strpos( $cindemir_uri, 'wp-login.php' ) ) {
+		$cindemir_path = parse_url( $cindemir_uri, PHP_URL_PATH );
+		$cindemir_path = is_string( $cindemir_path ) ? untrailingslashit( rawurldecode( $cindemir_path ) ) : '';
+		$cindemir_early = array(
+			'/home'           => 'https://cindemirlaw.com/',
+			'/index'          => 'https://cindemirlaw.com/',
+			'/glavnaya'       => 'https://cindemirlaw.com/?lang=ru',
+			'/shouye'         => 'https://cindemirlaw.com/?lang=zh-hans',
+			'/ru'             => 'https://cindemirlaw.com/?lang=ru',
+			'/our-articles-2' => 'https://cindemirlaw.com/articles/?lang=zh-hans',
+		);
+		if ( isset( $cindemir_early[ $cindemir_path ] ) && ! headers_sent() ) {
+			header( 'Location: ' . $cindemir_early[ $cindemir_path ], true, 301 );
+			exit;
+		}
+	}
+}
+
 if ( defined( 'CINDEMIR_SEO_FIXES_LOADED' ) ) {
 	return;
 }
