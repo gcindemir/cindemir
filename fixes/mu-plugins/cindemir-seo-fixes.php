@@ -342,7 +342,7 @@ final class Cindemir_SEO_Fixes {
 		add_action( 'template_redirect', array( __CLASS__, 'flatten_redirects' ), 0 );
 		add_action( 'template_redirect', array( __CLASS__, 'canonicalize_translated_urls' ), 0 );
 		add_action( 'template_redirect', array( __CLASS__, 'rescue_ru_lang_404' ), 1 );
-		add_action( 'template_redirect', array( __CLASS__, 'rescue_missing_lang_404' ), 1 );
+		add_action( 'template_redirect', array( __CLASS__, 'rescue_missing_lang_404' ), 99 );
 		add_action( 'template_redirect', array( __CLASS__, 'strip_default_lang_redirect' ), 0 );
 		add_action( 'template_redirect', array( __CLASS__, 'disable_author_archives' ), 0 );
 		// Start FIRST so our rewrite is the outermost buffer (runs after WPML Absolute Links).
@@ -405,6 +405,7 @@ final class Cindemir_SEO_Fixes {
 		add_filter( 'rocket_buffer', array( __CLASS__, 'pagespeed_early_head_fix' ), PHP_INT_MAX );
 		add_filter( 'rocket_buffer', array( __CLASS__, 'strip_orphan_footer_nav' ), 102 );
 		add_filter( 'rocket_buffer', array( __CLASS__, 'fix_footer_badge_dimensions' ), 103 );
+		add_filter( 'rocket_buffer', array( __CLASS__, 'rewrite_language_item_hrefs' ), PHP_INT_MAX );
 		add_filter( 'rocket_cache_dynamic_cookies', array( __CLASS__, 'rocket_dynamic_lang_cookie' ) );
 		add_filter( 'debloat_delay_js_exclusions', array( __CLASS__, 'exclude_brand_js' ) );
 		add_filter( 'author_rewrite_rules', array( __CLASS__, 'kill_author_rewrites' ) );
@@ -1639,33 +1640,35 @@ final class Cindemir_SEO_Fixes {
 		if ( '' === $slug || false !== strpos( $slug, '/' ) ) {
 			return;
 		}
-		$posts = get_posts(
-			array(
-				'name'             => $slug,
-				'post_type'        => array( 'post', 'page' ),
-				'post_status'      => 'publish',
-				'posts_per_page'   => 1,
-				'suppress_filters' => true,
-			)
-		);
-		if ( ! $posts ) {
+		global $wpdb;
+		$post_id = 0;
+		if ( isset( $wpdb ) && is_object( $wpdb ) ) {
+			$post_id = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT ID FROM {$wpdb->posts} WHERE post_name = %s AND post_status = 'publish' AND post_type IN ('post','page') ORDER BY ID ASC LIMIT 1",
+					$slug
+				)
+			);
+		}
+		if ( $post_id <= 0 ) {
 			return;
 		}
-		$post = $posts[0];
+		$post = get_post( $post_id );
+		if ( ! $post ) {
+			return;
+		}
 		$type = $post->post_type;
 		$tid  = self::wpml_translated_id( (int) $post->ID, $type, $lang );
 		if ( $tid && (int) $tid !== (int) $post->ID ) {
 			$slug_t = get_post_field( 'post_name', (int) $tid );
 			$dest   = $slug_t ? ( 'https://cindemirlaw.com/' . $slug_t . '/?lang=' . rawurlencode( $lang ) ) : '';
 		} else {
-			$slug_t = get_post_field( 'post_name', (int) $post->ID );
-			$dest   = $slug_t ? ( 'https://cindemirlaw.com/' . $slug_t . '/' ) : '';
+			$dest = 'https://cindemirlaw.com/' . $slug . '/';
 		}
 		if ( ! is_string( $dest ) || '' === $dest ) {
 			return;
 		}
-		$req = ( is_ssl() ? 'https://' : 'http://' ) . ( isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : 'cindemirlaw.com' )
-			. ( isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '' );
+		$req = 'https://cindemirlaw.com' . ( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '' );
 		if ( untrailingslashit( $req ) === untrailingslashit( $dest ) ) {
 			return;
 		}
@@ -1680,6 +1683,12 @@ final class Cindemir_SEO_Fixes {
 		$code = strtolower( (string) $code );
 		if ( 'zh' === $code ) {
 			$code = 'zh-hans';
+		}
+		// Core pages: slug map beats WPML permalinks (those often keep the EN slug).
+		$path_now = self::path();
+		if ( '/' === $path_now || isset( self::$en_path_to_ru[ $path_now ] ) || isset( self::ru_path_to_en_map()[ $path_now ] ) ) {
+			$base_now = 'https://cindemirlaw.com' . ( '/' === $path_now ? '/' : user_trailingslashit( $path_now ) );
+			return self::localize_url_for_lang( $base_now, $code );
 		}
 		// Singular WPML lookup is safe here (once per switcher), but permalink
 		// filters must not re-enter localize_url_for_lang.
@@ -1789,6 +1798,40 @@ final class Cindemir_SEO_Fixes {
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * Rewrite every language_* / cindemir-lang-item anchor, including menus
+	 * that are not inside the WPML <ul>.
+	 *
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	public static function rewrite_language_item_hrefs( $html ) {
+		if ( ! is_string( $html ) || '' === $html ) {
+			return $html;
+		}
+		$path = self::path();
+		$path = ( ! $path || '/' === $path ) ? '/' : user_trailingslashit( $path );
+		$base = 'https://cindemirlaw.com' . ( '/' === $path ? '/' : $path );
+		$en   = self::language_target_url( 'en', $base );
+		$ru   = self::language_target_url( 'ru', $base );
+		$zh   = self::language_target_url( 'zh-hans', $base );
+		$out  = preg_replace_callback(
+			'#(<li\b[^>]*\blanguage_(en|ru|zh-hans|zh)\b[^>]*>\s*<a\b[^>]*\bhref=)(["\'])([^"\']*)\3#i',
+			function ( $m ) use ( $en, $ru, $zh ) {
+				$code = strtolower( $m[2] );
+				$url  = $en;
+				if ( 'ru' === $code ) {
+					$url = $ru;
+				} elseif ( 'zh-hans' === $code || 'zh' === $code ) {
+					$url = $zh;
+				}
+				return $m[1] . $m[3] . esc_attr( $url ) . $m[3];
+			},
+			$html
+		);
+		return is_string( $out ) ? $out : $html;
 	}
 
 	/** Persist WPML query-string mode in icl_sitepress_settings if drifted. */
@@ -4560,6 +4603,7 @@ final class Cindemir_SEO_Fixes {
 		$html = self::fix_menu_label_html( $html );
 		// Language switcher must point at TARGET language, not the current one.
 		$html = self::fix_language_switcher_html( $html );
+		$html = self::rewrite_language_item_hrefs( $html );
 		// Hreflang AFTER lang-stamping so EN/x-default are not polluted with ?lang=ru.
 		$html = self::fix_hreflang_html( $html );
 		$html = self::filter_post_entries_by_lang( $html );
