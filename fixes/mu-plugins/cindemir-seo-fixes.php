@@ -1854,8 +1854,8 @@ final class Cindemir_SEO_Fixes {
 			$replace[] = 'https://cindemirlaw.com/' . $en_slug . '/?lang=zh-hans';
 		}
 		$out = str_replace( $search, $replace, $out );
-		if ( false === strpos( $out, 'cindemir-langhref' ) ) {
-			$out = preg_replace( '/<head\b[^>]*>/i', '$0<!--cindemir-langhref-->', $out, 1 );
+		if ( false === strpos( $out, 'cindemir-langhref-v3' ) ) {
+			$out = preg_replace( '/<head\b[^>]*>/i', '$0<!--cindemir-langhref-v3-->', $out, 1 );
 		}
 		return $out;
 	}
