@@ -1838,46 +1838,22 @@ final class Cindemir_SEO_Fixes {
 		if ( ! is_string( $out ) ) {
 			$out = $html;
 		}
-		// Literal fallback: core-page switcher hrefs that 404 if left unchanged.
-		$path_key = self::path();
-		$pairs    = array(
-			'/about-us' => '/onas',
-			'/services' => '/nashiyurist',
-			'/contacts' => '/kontak',
-			'/team'     => '/komanda',
-			'/articles' => '/stati',
-			'/support'  => '/pod',
-		);
-		if ( isset( $pairs[ $path_key ] ) ) {
-			$en_slug = ltrim( $path_key, '/' );
-			$ru_slug = ltrim( $pairs[ $path_key ], '/' );
-			$out     = str_replace(
-				array(
-					'https://cindemirlaw.com/' . $en_slug . '/?lang=ru',
-					'https://cindemirlaw.com/' . $en_slug . '/?lang=ru/',
-				),
-				'https://cindemirlaw.com/' . $ru_slug . '/?lang=ru',
-				$out
-			);
+		// Global literal fallback: these hrefs 404 (or loop) if left unchanged.
+		$search  = array();
+		$replace = array();
+		foreach ( self::$en_path_to_ru as $en_path => $ru_path ) {
+			$en_slug = ltrim( $en_path, '/' );
+			$ru_slug = ltrim( $ru_path, '/' );
+			$search[]  = 'https://cindemirlaw.com/' . $en_slug . '/?lang=ru';
+			$replace[] = 'https://cindemirlaw.com/' . $ru_slug . '/?lang=ru';
+			$search[]  = 'https://cindemirlaw.com/' . $ru_slug . '/?cindemir_lang=en';
+			$replace[] = 'https://cindemirlaw.com/' . $en_slug . '/?cindemir_lang=en';
+			$search[]  = 'https://cindemirlaw.com/' . $ru_slug . '/?lang=zh-hans';
+			$replace[] = 'https://cindemirlaw.com/' . $en_slug . '/?lang=zh-hans';
+			$search[]  = 'https://cindemirlaw.com/' . $ru_slug . '/?lang=zh';
+			$replace[] = 'https://cindemirlaw.com/' . $en_slug . '/?lang=zh-hans';
 		}
-		$flip = array_flip( $pairs );
-		if ( isset( $flip[ $path_key ] ) ) {
-			$ru_slug = ltrim( $path_key, '/' );
-			$en_slug = ltrim( $flip[ $path_key ], '/' );
-			$out     = str_replace(
-				array(
-					'https://cindemirlaw.com/' . $ru_slug . '/?cindemir_lang=en',
-					'https://cindemirlaw.com/' . $ru_slug . '/?lang=zh-hans',
-					'https://cindemirlaw.com/' . $ru_slug . '/?lang=zh',
-				),
-				array(
-					'https://cindemirlaw.com/' . $en_slug . '/?cindemir_lang=en',
-					'https://cindemirlaw.com/' . $en_slug . '/?lang=zh-hans',
-					'https://cindemirlaw.com/' . $en_slug . '/?lang=zh-hans',
-				),
-				$out
-			);
-		}
+		$out = str_replace( $search, $replace, $out );
 		if ( false === strpos( $out, 'cindemir-langhref' ) ) {
 			$out = preg_replace( '/<head\b[^>]*>/i', '$0<!--cindemir-langhref-->', $out, 1 );
 		}
