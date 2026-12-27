@@ -201,7 +201,7 @@ final class Cindemir_SEO_Fixes {
 
 	const VERSION = '1.9.97';
 	/** Pin pull-plugins to this commit so stale branch CDNs cannot win. */
-	const DEPLOY_COMMIT = '1db58cc';
+	const DEPLOY_COMMIT = '4e399ff';
 
 	/**
 	 * Google Analytics 4 measurement ID.
