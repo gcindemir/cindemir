@@ -1817,7 +1817,11 @@ final class Cindemir_SEO_Fixes {
 		$en   = self::language_target_url( 'en', $base );
 		$ru   = self::language_target_url( 'ru', $base );
 		$zh   = self::language_target_url( 'zh-hans', $base );
-		$out  = preg_replace_callback(
+		if ( function_exists( 'ini_set' ) ) {
+			@ini_set( 'pcre.backtrack_limit', '10000000' );
+			@ini_set( 'pcre.recursion_limit', '10000000' );
+		}
+		$out = preg_replace_callback(
 			'#(<li\b[^>]*\blanguage_(en|ru|zh-hans|zh)\b[^>]*>\s*<a\b[^>]*\bhref=)(["\'])([^"\']*)\3#i',
 			function ( $m ) use ( $en, $ru, $zh ) {
 				$code = strtolower( $m[2] );
@@ -1831,7 +1835,53 @@ final class Cindemir_SEO_Fixes {
 			},
 			$html
 		);
-		return is_string( $out ) ? $out : $html;
+		if ( ! is_string( $out ) ) {
+			$out = $html;
+		}
+		// Literal fallback: core-page switcher hrefs that 404 if left unchanged.
+		$path_key = self::path();
+		$pairs    = array(
+			'/about-us' => '/onas',
+			'/services' => '/nashiyurist',
+			'/contacts' => '/kontak',
+			'/team'     => '/komanda',
+			'/articles' => '/stati',
+			'/support'  => '/pod',
+		);
+		if ( isset( $pairs[ $path_key ] ) ) {
+			$en_slug = ltrim( $path_key, '/' );
+			$ru_slug = ltrim( $pairs[ $path_key ], '/' );
+			$out     = str_replace(
+				array(
+					'https://cindemirlaw.com/' . $en_slug . '/?lang=ru',
+					'https://cindemirlaw.com/' . $en_slug . '/?lang=ru/',
+				),
+				'https://cindemirlaw.com/' . $ru_slug . '/?lang=ru',
+				$out
+			);
+		}
+		$flip = array_flip( $pairs );
+		if ( isset( $flip[ $path_key ] ) ) {
+			$ru_slug = ltrim( $path_key, '/' );
+			$en_slug = ltrim( $flip[ $path_key ], '/' );
+			$out     = str_replace(
+				array(
+					'https://cindemirlaw.com/' . $ru_slug . '/?cindemir_lang=en',
+					'https://cindemirlaw.com/' . $ru_slug . '/?lang=zh-hans',
+					'https://cindemirlaw.com/' . $ru_slug . '/?lang=zh',
+				),
+				array(
+					'https://cindemirlaw.com/' . $en_slug . '/?cindemir_lang=en',
+					'https://cindemirlaw.com/' . $en_slug . '/?lang=zh-hans',
+					'https://cindemirlaw.com/' . $en_slug . '/?lang=zh-hans',
+				),
+				$out
+			);
+		}
+		if ( false === strpos( $out, 'cindemir-langhref' ) ) {
+			$out = preg_replace( '/<head\b[^>]*>/i', '$0<!--cindemir-langhref-->', $out, 1 );
+		}
+		return $out;
 	}
 
 	/** Persist WPML query-string mode in icl_sitepress_settings if drifted. */
@@ -4615,6 +4665,8 @@ final class Cindemir_SEO_Fixes {
 		$html = self::polish_homepage_hero_html( $html );
 		$html = self::ensure_contact_form_fallback_html( $html );
 		$html = self::undelay_ga4_scripts( $html );
+		// Last HTML pass: language flags must not keep 404 hrefs after other rewriters.
+		$html = self::rewrite_language_item_hrefs( $html );
 		return $html;
 	}
 
