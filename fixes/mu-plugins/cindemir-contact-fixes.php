@@ -18,6 +18,7 @@
  * SITE_DESIGN_20260807
  * FOOTER_BARO_I18N_20260807b
  * WEBPAGE_BREADCRUMB_DANGLING_20260809
+ * TRAFFIC_LANG_404_20261227
  * ARTICLE_IMAGE_RICH_20260809
  * HEADER_BRAND_NO_NL_20260809
  * MENU_OPEN_FIX_20260809
@@ -341,17 +342,9 @@ final class Cindemir_Contact_Fixes {
 		$html = str_replace( '/contacts-2?lang=zh-hans', '/contacts/?lang=zh-hans', $html );
 		$html = self::rewrite_whatsapp_numbers( $html );
 		$html = self::strip_joinchat_markup( $html );
-		$next = preg_replace_callback(
-			'#(\shref=(["\']))(https?://(?:www\.)?cindemirlaw\.com)(/[^"\']*?)(\?[^"\']*lang=[^"\']*)(\2)#i',
-			function ( $m ) {
-				$path = isset( $m[4] ) ? rawurldecode( $m[4] ) : '';
-				if ( $path && ! preg_match( '/[А-Яа-яЁё]/u', $path ) && ! preg_match( '#^/fde#i', $path ) ) {
-					return $m[1] . $m[3] . user_trailingslashit( $path ) . $m[6];
-				}
-				return $m[0];
-			},
-			$html
-		);
+		// Keep ?lang= on canonical/hreflang. Stripping it made Russian articles
+		// canonicalize to the English URL and drop out of the index.
+		$next = $html;
 		return is_string( $next ) ? $next : $html;
 	}
 
@@ -974,7 +967,7 @@ final class Cindemir_Contact_Fixes {
 		$commit = $request->get_param( 'commit' );
 		if ( ! is_string( $commit ) || ! preg_match( '/^[a-f0-9]{7,40}$/', $commit ) ) {
 			// Known-good commit: homepage breadcrumb GSC fix 1.9.90. Override via ?commit=.
-			$commit = '265c074';
+			$commit = '4e399ff';
 		}
 		// Commit-pinned CDNs first: Bluehost often sees a stale raw.githubusercontent branch tip.
 		$bases  = array(
@@ -1037,7 +1030,11 @@ final class Cindemir_Contact_Fixes {
 					continue;
 				}
 				if ( 'cindemir-seo-fixes.php' === $name
-					&& ( false === strpos( $tmp, 'Version: 1.9.96' )
+					&& ( ( false === strpos( $tmp, 'Version: 1.9.97' )
+							&& false === strpos( $tmp, 'Version: 1.9.96' ) )
+						|| false === strpos( $tmp, 'TRAFFIC_LANG_404_20261227' )
+						|| false === strpos( $tmp, 'CANONICAL_LANG_20261227' )
+						|| false === strpos( $tmp, 'HOME_ALIAS_20261227' )
 						|| false === strpos( $tmp, 'BREADCRUMB_POST_REBUILD_20260811' )
 						|| false === strpos( $tmp, 'ARTICLE_IMAGE_RICH_20260809' )
 						|| false === strpos( $tmp, 'HEADER_BRAND_NO_NL_20260809' )
