@@ -1865,13 +1865,7 @@ final class Cindemir_SEO_Fixes {
 			$search[]  = 'https://cindemirlaw.com/' . $ru_slug . '/?lang=zh';
 			$replace[] = 'https://cindemirlaw.com/' . $en_slug . '/?lang=zh-hans';
 		}
-		$before = $out;
-		$out    = str_replace( $search, $replace, $out );
-		$n      = ( $before === $out ) ? 0 : 1;
-		if ( false === strpos( $out, 'cindemir-langhref-v3' ) ) {
-			$out = preg_replace( '/<head\b[^>]*>/i', '$0<!--cindemir-langhref-v3:' . (int) $n . ':' . count( $search ) . '-->', $out, 1 );
-		}
-		return $out;
+		return str_replace( $search, $replace, $out );
 	}
 
 	/** Persist WPML query-string mode in icl_sitepress_settings if drifted. */
