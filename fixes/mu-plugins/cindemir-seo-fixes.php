@@ -6596,13 +6596,31 @@ public static function homepage_hero_styles() {
 
 	/** Write llms.txt and llms-full.txt so AI crawlers can find the main Turkish-law pages. */
 	public static function maybe_write_llms_files() {
-		if ( get_option( 'cindemir_llms_files_v20261227' ) ) {
+		$root  = trailingslashit( ABSPATH );
+		$short = $root . 'llms.txt';
+		$full  = $root . 'llms-full.txt';
+		$have  = is_readable( $short ) ? (string) file_get_contents( $short ) : '';
+		if ( false !== strpos( $have, 'Recognition and enforcement of foreign judgments' )
+			&& get_option( 'cindemir_llms_files_v20261227b' ) ) {
 			return;
 		}
-		$root = trailingslashit( ABSPATH );
-		@file_put_contents( $root . 'llms.txt', self::llms_txt_body() );
-		@file_put_contents( $root . 'llms-full.txt', self::llms_full_txt_body() );
-		update_option( 'cindemir_llms_files_v20261227', 1, false );
+		$ok_short = self::write_public_text_file( $short, self::llms_txt_body() );
+		$ok_full  = self::write_public_text_file( $full, self::llms_full_txt_body() );
+		if ( $ok_short && $ok_full ) {
+			update_option( 'cindemir_llms_files_v20261227b', 1, false );
+		}
+	}
+
+	/** Replace a public text file even when the existing file is read-only. */
+	private static function write_public_text_file( $path, $body ) {
+		if ( file_exists( $path ) && ! is_writable( $path ) ) {
+			@chmod( $path, 0644 );
+		}
+		if ( file_exists( $path ) && ! is_writable( $path ) ) {
+			@unlink( $path );
+		}
+		$written = @file_put_contents( $path, $body );
+		return false !== $written && $written === strlen( $body );
 	}
 
 	public static function exclude_utility_from_sitemap( $ids ) {
