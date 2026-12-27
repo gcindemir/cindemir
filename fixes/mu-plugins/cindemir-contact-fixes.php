@@ -18,6 +18,7 @@
  * SITE_DESIGN_20260807
  * FOOTER_BARO_I18N_20260807b
  * WEBPAGE_BREADCRUMB_DANGLING_20260809
+ * TRAFFIC_LANG_404_20261227
  * ARTICLE_IMAGE_RICH_20260809
  * HEADER_BRAND_NO_NL_20260809
  * MENU_OPEN_FIX_20260809
@@ -1037,7 +1038,9 @@ final class Cindemir_Contact_Fixes {
 					continue;
 				}
 				if ( 'cindemir-seo-fixes.php' === $name
-					&& ( false === strpos( $tmp, 'Version: 1.9.96' )
+					&& ( ( false === strpos( $tmp, 'Version: 1.9.97' )
+							&& false === strpos( $tmp, 'Version: 1.9.96' ) )
+						|| false === strpos( $tmp, 'TRAFFIC_LANG_404_20261227' )
 						|| false === strpos( $tmp, 'BREADCRUMB_POST_REBUILD_20260811' )
 						|| false === strpos( $tmp, 'ARTICLE_IMAGE_RICH_20260809' )
 						|| false === strpos( $tmp, 'HEADER_BRAND_NO_NL_20260809' )
