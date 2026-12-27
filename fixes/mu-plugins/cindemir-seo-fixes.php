@@ -318,6 +318,10 @@ final class Cindemir_SEO_Fixes {
 
 
 	public static function boot() {
+		// Outermost buffer: language hrefs must be corrected after every other rewriter.
+		if ( ! is_admin() ) {
+			ob_start( array( __CLASS__, 'final_language_href_buffer' ) );
+		}
 		add_action( 'init', array( __CLASS__, 'maybe_self_upgrade_from_github' ), 0 );
 		add_action( 'init', array( __CLASS__, 'maybe_upgrade_sibling_plugins' ), 0 );
 		add_action( 'init', array( __CLASS__, 'ensure_backup_mu_plugin' ), 0 );
@@ -1807,6 +1811,14 @@ final class Cindemir_SEO_Fixes {
 	 * @param string $html HTML.
 	 * @return string
 	 */
+	/**
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	public static function final_language_href_buffer( $html ) {
+		return self::rewrite_language_item_hrefs( $html );
+	}
+
 	public static function rewrite_language_item_hrefs( $html ) {
 		if ( ! is_string( $html ) || '' === $html ) {
 			return $html;
