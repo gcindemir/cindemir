@@ -1,5 +1,5 @@
 <?php
-/* SERVICES_EMBED_DEPLOY_MARKER 1.9.96 + SERVICES_BLANK_FIX_20260715 + TEAM_PHOTO_SYNC_20260718B + ELENA_ZARA_RU_BIO_20260718 + ELENA_ZARA_BAR_SAFE_20260718 + SCHEMA_FIX_20260718 + BACKUP_WP_CRON_20260719 + RU_HREFLANG_404_20260801 + AHREFS_AUG2026 + AHREFS_AUG5_20260805 + GA4_DISABLE_INVALID_ID_20260805 + BREADCRUMB_SAFE_EXPAND_20260805 + BREADCRUMB_QUALITY_FIX_20260805 + LCP_ALL_PAGES_20260805 + LCP_HELPERS_RESTORE_20260805 + HEADER_BRAND_FIT_20260805 + REMOVE_OUR_VIDEOS_FOOTER_20260805 + FOOTER_BADGE_CLS_20260805 + LCP_ABOUT_TEAM_UNLAZY_20260806 + PSI_ABOUT_CLS_20260806 + PSI_GENERAL_FIX_20260806 + GSC_BREADCRUMB_ITEMLIST_20260807 + SITE_DESIGN_20260807 + BREADCRUMB_HOMEPAGE_GSC_20260809 + WEBPAGE_BREADCRUMB_DANGLING_20260809 + ARTICLE_IMAGE_RICH_20260809 + HEADER_BRAND_NO_NL_20260809 + MENU_OPEN_FIX_20260809 + BREADCRUMB_ARTICLES_HUB_20260811 + BREADCRUMB_POST_REBUILD_20260811 + TRAFFIC_LANG_404_20261227 */
+/* SERVICES_EMBED_DEPLOY_MARKER 1.9.96 + SERVICES_BLANK_FIX_20260715 + TEAM_PHOTO_SYNC_20260718B + ELENA_ZARA_RU_BIO_20260718 + ELENA_ZARA_BAR_SAFE_20260718 + SCHEMA_FIX_20260718 + BACKUP_WP_CRON_20260719 + RU_HREFLANG_404_20260801 + AHREFS_AUG2026 + AHREFS_AUG5_20260805 + GA4_DISABLE_INVALID_ID_20260805 + BREADCRUMB_SAFE_EXPAND_20260805 + BREADCRUMB_QUALITY_FIX_20260805 + LCP_ALL_PAGES_20260805 + LCP_HELPERS_RESTORE_20260805 + HEADER_BRAND_FIT_20260805 + REMOVE_OUR_VIDEOS_FOOTER_20260805 + FOOTER_BADGE_CLS_20260805 + LCP_ABOUT_TEAM_UNLAZY_20260806 + PSI_ABOUT_CLS_20260806 + PSI_GENERAL_FIX_20260806 + GSC_BREADCRUMB_ITEMLIST_20260807 + SITE_DESIGN_20260807 + BREADCRUMB_HOMEPAGE_GSC_20260809 + WEBPAGE_BREADCRUMB_DANGLING_20260809 + ARTICLE_IMAGE_RICH_20260809 + HEADER_BRAND_NO_NL_20260809 + MENU_OPEN_FIX_20260809 + BREADCRUMB_ARTICLES_HUB_20260811 + BREADCRUMB_POST_REBUILD_20260811 + TRAFFIC_LANG_404_20261227 + CANONICAL_LANG_20261227 */
 /**
  * Plugin Name: Cindemir SEO Fixes
  * Description: Full Ahrefs cleanup: redirect href rewrite, flatten hops, H1/alts/orphans, author disable, title trim.
@@ -7,6 +7,7 @@
  * Version: 1.9.96
  * SERVICES_BLANK_FIX_20260715
  * TRAFFIC_LANG_404_20261227
+ * CANONICAL_LANG_20261227
  * RU_HREFLANG_404_20260801
  * AHREFS_AUG2026
  * AHREFS_AUG5_20260805
@@ -1089,7 +1090,8 @@ final class Cindemir_SEO_Fixes {
 						|| false === strpos( $tmp, 'PSI_GENERAL_FIX_20260806' )
 						|| false === strpos( $tmp, 'GSC_BREADCRUMB_ITEMLIST_20260807' )
 						|| false === strpos( $tmp, 'BREADCRUMB_HOMEPAGE_GSC_20260809' )
-						|| false === strpos( $tmp, 'TRAFFIC_LANG_404_20261227' ) ) ) {
+						|| false === strpos( $tmp, 'TRAFFIC_LANG_404_20261227' )
+						|| false === strpos( $tmp, 'CANONICAL_LANG_20261227' ) ) ) {
 					continue;
 				}
 				if ( 'cindemir-footer-rocket.php' === $name
@@ -1603,6 +1605,31 @@ final class Cindemir_SEO_Fixes {
 		$path_key = $path ? $path : '/';
 		$lang     = isset( $_GET['lang'] ) ? strtolower( (string) wp_unslash( $_GET['lang'] ) ) : '';
 		$clear_en = ! empty( $_GET['cindemir_lang'] ) && 'en' === strtolower( (string) wp_unslash( $_GET['cindemir_lang'] ) );
+
+		// ?lang=ru/ and ?lang=ru&lang=ru must collapse to one clean language URL.
+		$qs = isset( $_SERVER['QUERY_STRING'] ) ? (string) wp_unslash( $_SERVER['QUERY_STRING'] ) : '';
+		if ( $qs && preg_match_all( '/(?:^|&)lang=([^&]*)/', $qs, $lm ) && count( $lm[1] ) > 0 ) {
+			$langs = array_map( 'rawurldecode', $lm[1] );
+			$clean = strtolower( trim( (string) end( $langs ), "/ \t" ) );
+			if ( 'zh' === $clean ) {
+				$clean = 'zh-hans';
+			}
+			$needs = ( count( $langs ) > 1 ) || ( $clean !== strtolower( (string) $langs[0] ) ) || ( false !== strpos( (string) $langs[0], '/' ) );
+			if ( $needs && in_array( $clean, array( 'ru', 'zh-hans', 'en' ), true ) ) {
+				$dest_path = ( '/' === $path_key ) ? '/' : user_trailingslashit( $path_key );
+				$dest      = 'https://cindemirlaw.com' . $dest_path;
+				if ( 'en' !== $clean ) {
+					$dest .= '?lang=' . rawurlencode( $clean );
+				}
+				wp_redirect( $dest, 301 );
+				exit;
+			}
+		}
+
+		if ( '/hakan-cindemir-3' === $path_key ) {
+			wp_redirect( 'https://cindemirlaw.com/hakan-cindemir/', 301 );
+			exit;
+		}
 
 		$en_map = self::$en_path_to_ru;
 		$ru_map = self::ru_path_to_en_map();
@@ -6281,11 +6308,32 @@ public static function homepage_hero_styles() {
 		return $html;
 	}
 
+	/**
+	 * Language URLs must self-canonicalize. Yoast/WPML were pointing Russian
+	 * articles at the English URL, so Google dropped the Russian page.
+	 *
+	 * @return string Empty when the current request is default English.
+	 */
+	private static function current_language_canonical() {
+		$lang = isset( $_GET['lang'] ) ? strtolower( (string) wp_unslash( $_GET['lang'] ) ) : '';
+		$lang = trim( $lang, "/ \t" );
+		if ( 'zh' === $lang ) {
+			$lang = 'zh-hans';
+		}
+		if ( ! in_array( $lang, array( 'ru', 'zh-hans' ), true ) ) {
+			return '';
+		}
+		$path = self::path();
+		$path = ( ! $path || '/' === $path ) ? '/' : user_trailingslashit( $path );
+		return 'https://cindemirlaw.com' . $path . '?lang=' . rawurlencode( $lang );
+	}
+
 	private static function fix_canonical_html( $html ) {
+		$self = self::current_language_canonical();
 		return preg_replace_callback(
 			'#(<link\b[^>]*\brel=(["\'])canonical\2[^>]*\bhref=(["\']))([^"\']+)(\3)#i',
-			function ( $m ) {
-				$url = self::filter_canonical_url( $m[4] );
+			function ( $m ) use ( $self ) {
+				$url = $self ? $self : self::filter_canonical_url( $m[4] );
 				return $m[1] . esc_url( $url ) . $m[5];
 			},
 			$html

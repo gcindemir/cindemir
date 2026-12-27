@@ -1041,6 +1041,7 @@ final class Cindemir_Contact_Fixes {
 					&& ( ( false === strpos( $tmp, 'Version: 1.9.97' )
 							&& false === strpos( $tmp, 'Version: 1.9.96' ) )
 						|| false === strpos( $tmp, 'TRAFFIC_LANG_404_20261227' )
+						|| false === strpos( $tmp, 'CANONICAL_LANG_20261227' )
 						|| false === strpos( $tmp, 'BREADCRUMB_POST_REBUILD_20260811' )
 						|| false === strpos( $tmp, 'ARTICLE_IMAGE_RICH_20260809' )
 						|| false === strpos( $tmp, 'HEADER_BRAND_NO_NL_20260809' )
