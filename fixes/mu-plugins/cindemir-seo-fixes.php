@@ -1564,37 +1564,15 @@ final class Cindemir_SEO_Fixes {
 			$path_key = $ru_map[ $path_key ];
 		}
 
+		// Do not call url_to_postid()/get_permalink() here: those re-enter
+		// permalink filters → with_front_lang() → this function (timeout/500).
 		$abs = 'https://cindemirlaw.com' . user_trailingslashit( $path_key );
-		$id  = function_exists( 'url_to_postid' ) ? (int) url_to_postid( $abs ) : 0;
-		if ( $id > 0 ) {
-			$type = get_post_type( $id );
-			$want = in_array( $lang, array( 'en', 'en-us', 'en_us', '' ), true ) ? 'en' : $lang;
-			$tid  = $type ? self::wpml_translated_id( $id, $type, $want ) : 0;
-			if ( $tid ) {
-				$dest = self::permalink_for_lang( $tid, $want );
-				$dest = self::normalize_hreflang_url( $dest, $want );
-				if ( is_string( $dest ) && '' !== $dest ) {
-					if ( 'en' === $want ) {
-						$current = self::front_lang();
-						if ( $current && ! in_array( $current, array( 'en', 'en-us', 'en_us' ), true ) ) {
-							$dest .= ( false === strpos( $dest, '?' ) ? '?' : '&' ) . 'cindemir_lang=en';
-						}
-					}
-					return $dest;
-				}
-			}
-			// No translation: keep the published default-language URL (avoids 404).
-			$fallback = get_permalink( $id );
-			$fallback = self::normalize_hreflang_url( $fallback, 'en' );
-			if ( is_string( $fallback ) && '' !== $fallback ) {
-				return $fallback;
-			}
-		}
 
 		if ( 'ru' === $lang ) {
 			if ( isset( $ru_map[ $path_key ] ) || self::url_looks_russian( $abs ) ) {
 				return $abs . '?lang=ru';
 			}
+			// Untranslated Latin EN posts 404 with ?lang=ru — leave the EN URL.
 			return $abs;
 		}
 		if ( in_array( $lang, array( 'zh-hans', 'tr' ), true ) ) {
@@ -1677,11 +1655,11 @@ final class Cindemir_SEO_Fixes {
 		$type = $post->post_type;
 		$tid  = self::wpml_translated_id( (int) $post->ID, $type, $lang );
 		if ( $tid && (int) $tid !== (int) $post->ID ) {
-			$dest = self::permalink_for_lang( (int) $tid, $lang );
-			$dest = self::normalize_hreflang_url( $dest, $lang );
+			$slug_t = get_post_field( 'post_name', (int) $tid );
+			$dest   = $slug_t ? ( 'https://cindemirlaw.com/' . $slug_t . '/?lang=' . rawurlencode( $lang ) ) : '';
 		} else {
-			$dest = get_permalink( $post );
-			$dest = self::normalize_hreflang_url( $dest, 'en' );
+			$slug_t = get_post_field( 'post_name', (int) $post->ID );
+			$dest   = $slug_t ? ( 'https://cindemirlaw.com/' . $slug_t . '/' ) : '';
 		}
 		if ( ! is_string( $dest ) || '' === $dest ) {
 			return;
@@ -1703,24 +1681,31 @@ final class Cindemir_SEO_Fixes {
 		if ( 'zh' === $code ) {
 			$code = 'zh-hans';
 		}
-		if ( function_exists( 'is_singular' ) && is_singular() ) {
-			$id   = (int) get_queried_object_id();
-			$type = $id ? get_post_type( $id ) : '';
+		// Singular WPML lookup is safe here (once per switcher), but permalink
+		// filters must not re-enter localize_url_for_lang.
+		static $building = false;
+		if ( ! $building && function_exists( 'is_singular' ) && is_singular() ) {
+			$building = true;
+			$id       = (int) get_queried_object_id();
+			$type     = $id ? get_post_type( $id ) : '';
+			$url      = '';
 			if ( $id && $type ) {
-				$tid = self::wpml_translated_id( $id, $type, in_array( $code, array( 'en', 'en-us', 'en_us' ), true ) ? 'en' : $code );
+				$want = in_array( $code, array( 'en', 'en-us', 'en_us' ), true ) ? 'en' : $code;
+				$tid  = self::wpml_translated_id( $id, $type, $want );
 				if ( $tid ) {
-					$url = self::permalink_for_lang( $tid, in_array( $code, array( 'en', 'en-us', 'en_us' ), true ) ? 'en' : $code );
-					$url = self::normalize_hreflang_url( $url, in_array( $code, array( 'en', 'en-us', 'en_us' ), true ) ? 'en' : $code );
-					if ( is_string( $url ) && '' !== $url ) {
-						if ( in_array( $code, array( 'en', 'en-us', 'en_us' ), true ) ) {
-							$current = self::front_lang();
-							if ( $current && ! in_array( $current, array( 'en', 'en-us', 'en_us' ), true ) ) {
-								$url .= ( false === strpos( $url, '?' ) ? '?' : '&' ) . 'cindemir_lang=en';
-							}
-						}
-						return $url;
+					$url = self::permalink_for_lang( $tid, $want );
+					$url = self::normalize_hreflang_url( $url, $want );
+				}
+			}
+			$building = false;
+			if ( is_string( $url ) && '' !== $url ) {
+				if ( in_array( $code, array( 'en', 'en-us', 'en_us' ), true ) ) {
+					$current = self::front_lang();
+					if ( $current && ! in_array( $current, array( 'en', 'en-us', 'en_us' ), true ) ) {
+						$url .= ( false === strpos( $url, '?' ) ? '?' : '&' ) . 'cindemir_lang=en';
 					}
 				}
+				return $url;
 			}
 		}
 		if ( null === $base ) {
