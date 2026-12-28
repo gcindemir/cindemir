@@ -178,17 +178,17 @@ final class Cindemir_Site_Design {
 	 * @return string
 	 */
 	private static function redesign_press_page( $html ) {
-		if ( false !== strpos( $html, 'cindemir-press-more' ) ) {
+		if ( false !== strpos( $html, 'class="cindemir-press-more"' ) ) {
 			return $html;
 		}
-		$html = preg_replace(
-			'#(<h1\b[^>]*av-special-heading-tag[^>]*>)\s*News\s*<span class=[\'"]special_amp[\'"]>&amp;</span>\s*Events\s*(</h1>)#i',
+		$out = preg_replace(
+			'#(<h1\b[^>]*av-special-heading-tag[^>]*>)\s*News\s*(?:<span\b[^>]*>)?\s*&(?:amp;)?\s*(?:</span>)?\s*Events\s*(</h1>)#i',
 			'$1Press <span class=\'special_amp\'>&amp;</span> Media$2',
 			$html,
 			1
 		);
-		if ( ! class_exists( 'DOMDocument' ) ) {
-			return $html;
+		if ( is_string( $out ) ) {
+			$html = $out;
 		}
 		$out = preg_replace_callback(
 			'#(<div class=[\'"]avia_textblock[^\'"]*[\'"][^>]*>)([\s\S]*?)(</div>\s*</section>)#i',
@@ -207,40 +207,35 @@ final class Cindemir_Site_Design {
 
 	/**
 	 * Keep the opening of a press text visible and move the rest into <details>.
+	 * Press texts are flat paragraphs and h3 headings, so splitting after each
+	 * closing block tag is safe; anything with nested containers is left as is.
 	 *
 	 * @param string $inner Text block inner HTML.
 	 * @return string
 	 */
 	private static function fold_press_text( $inner ) {
 		$plain = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $inner ) ) );
-		if ( self::text_length( $plain ) < 900 ) {
+		if ( self::text_length( $plain ) < 900 || preg_match( '#<(?:div|blockquote|ul|ol|table|section|details)\b#i', $inner ) ) {
 			return $inner;
 		}
-		$dom  = new DOMDocument();
-		$prev = libxml_use_internal_errors( true );
-		$ok   = $dom->loadHTML( '<?xml encoding="utf-8"?><div id="cindemir-press-root">' . $inner . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
-		libxml_clear_errors();
-		libxml_use_internal_errors( $prev );
-		$root = $ok ? $dom->getElementById( 'cindemir-press-root' ) : null;
-		if ( ! $root ) {
+		$blocks = preg_split( '#(?<=</p>|</h1>|</h2>|</h3>|</h4>|</h5>|</h6>)#i', $inner );
+		if ( ! is_array( $blocks ) || count( $blocks ) < 4 ) {
 			return $inner;
 		}
 		$visible = '';
 		$hidden  = '';
 		$seen    = 0;
 		$kept    = 0;
-		foreach ( iterator_to_array( $root->childNodes ) as $node ) {
-			$piece = $dom->saveHTML( $node );
-			$text  = trim( preg_replace( '/\s+/u', ' ', $node->textContent ) );
-			if ( '' === $text && XML_TEXT_NODE === $node->nodeType ) {
+		foreach ( $blocks as $block ) {
+			$text = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $block ) ) );
+			if ( '' !== $hidden || ( $seen >= 420 && $kept >= 3 && '' !== $text ) ) {
+				$hidden .= $block;
 				continue;
 			}
-			if ( $seen < 420 || $kept < 3 ) {
-				$visible .= $piece;
-				$seen    += self::text_length( $text );
+			$visible .= $block;
+			if ( '' !== $text ) {
+				$seen += self::text_length( $text );
 				$kept++;
-			} else {
-				$hidden .= $piece;
 			}
 		}
 		if ( self::text_length( trim( wp_strip_all_tags( $hidden ) ) ) < 300 ) {
