@@ -2431,6 +2431,10 @@ final class Cindemir_SEO_Fixes {
 
 	private static function lcp_preload_image() {
 		if ( is_front_page() || is_page( 15 ) ) {
+			$home = self::preferred_upload_image( 'uploads/2026/11/cindemir-team-meeting-2026' );
+			if ( $home ) {
+				return $home;
+			}
 			return array(
 				'url'  => self::HOME_HERO_WEBP,
 				'type' => 'image/webp',
@@ -2540,6 +2544,35 @@ final class Cindemir_SEO_Fixes {
 		}
 
 		return $html;
+	}
+
+	/**
+	 * Pick WebP when the file exists on disk, otherwise fall back to the original.
+	 *
+	 * @param string $rel_without_ext Path under wp-content, without extension.
+	 * @return array{url:string,type:string}|null
+	 */
+	private static function preferred_upload_image( $rel_without_ext ) {
+		$rel_without_ext = ltrim( (string) $rel_without_ext, '/' );
+		$base            = trailingslashit( WP_CONTENT_DIR ) . $rel_without_ext;
+		$candidates      = array(
+			array( $base . '.webp', '.webp', 'image/webp' ),
+			array( $base . '.jpg.webp', '.jpg.webp', 'image/webp' ),
+			array( $base . '.jpeg.webp', '.jpeg.webp', 'image/webp' ),
+			array( $base . '.png.webp', '.png.webp', 'image/webp' ),
+			array( $base . '.jpg', '.jpg', 'image/jpeg' ),
+			array( $base . '.jpeg', '.jpeg', 'image/jpeg' ),
+			array( $base . '.png', '.png', 'image/png' ),
+		);
+		foreach ( $candidates as $c ) {
+			if ( file_exists( $c[0] ) ) {
+				return array(
+					'url'  => content_url( $rel_without_ext . $c[1] ),
+					'type' => $c[2],
+				);
+			}
+		}
+		return null;
 	}
 
 	/**
