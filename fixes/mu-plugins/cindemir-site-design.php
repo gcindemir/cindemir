@@ -66,6 +66,9 @@ final class Cindemir_Site_Design {
 		if ( $is_home ) {
 			$html = self::unify_homepage( $html );
 		}
+		if ( preg_match( '/<body[^>]*\bclass="[^"]*\bpage-id-21\b/i', $html ) ) {
+			$html = self::redesign_press_page( $html );
+		}
 
 		$html = self::localize_read_more( $html );
 		$html = self::ensure_design_marker( $html );
@@ -165,6 +168,89 @@ final class Cindemir_Site_Design {
 		}
 
 		return $html;
+	}
+
+	/**
+	 * English press page (page 21): match the heading to the menu and fold long
+	 * press texts behind a native <details> toggle. Stored content is unchanged.
+	 *
+	 * @param string $html HTML.
+	 * @return string
+	 */
+	private static function redesign_press_page( $html ) {
+		if ( false !== strpos( $html, 'cindemir-press-more' ) ) {
+			return $html;
+		}
+		$html = preg_replace(
+			'#(<h1\b[^>]*av-special-heading-tag[^>]*>)\s*News\s*<span class=[\'"]special_amp[\'"]>&amp;</span>\s*Events\s*(</h1>)#i',
+			'$1Press <span class=\'special_amp\'>&amp;</span> Media$2',
+			$html,
+			1
+		);
+		if ( ! class_exists( 'DOMDocument' ) ) {
+			return $html;
+		}
+		$out = preg_replace_callback(
+			'#(<div class=[\'"]avia_textblock[^\'"]*[\'"][^>]*>)([\s\S]*?)(</div>\s*</section>)#i',
+			static function ( $m ) {
+				return $m[1] . self::fold_press_text( $m[2] ) . $m[3];
+			},
+			$html
+		);
+		return is_string( $out ) ? $out : $html;
+	}
+
+	/** Character length that does not depend on the mbstring extension. */
+	private static function text_length( $text ) {
+		return function_exists( 'mb_strlen' ) ? mb_strlen( $text, 'UTF-8' ) : (int) preg_match_all( '/./us', $text );
+	}
+
+	/**
+	 * Keep the opening of a press text visible and move the rest into <details>.
+	 *
+	 * @param string $inner Text block inner HTML.
+	 * @return string
+	 */
+	private static function fold_press_text( $inner ) {
+		$plain = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $inner ) ) );
+		if ( self::text_length( $plain ) < 900 ) {
+			return $inner;
+		}
+		$dom  = new DOMDocument();
+		$prev = libxml_use_internal_errors( true );
+		$ok   = $dom->loadHTML( '<?xml encoding="utf-8"?><div id="cindemir-press-root">' . $inner . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
+		libxml_clear_errors();
+		libxml_use_internal_errors( $prev );
+		$root = $ok ? $dom->getElementById( 'cindemir-press-root' ) : null;
+		if ( ! $root ) {
+			return $inner;
+		}
+		$visible = '';
+		$hidden  = '';
+		$seen    = 0;
+		$kept    = 0;
+		foreach ( iterator_to_array( $root->childNodes ) as $node ) {
+			$piece = $dom->saveHTML( $node );
+			$text  = trim( preg_replace( '/\s+/u', ' ', $node->textContent ) );
+			if ( '' === $text && XML_TEXT_NODE === $node->nodeType ) {
+				continue;
+			}
+			if ( $seen < 420 || $kept < 3 ) {
+				$visible .= $piece;
+				$seen    += self::text_length( $text );
+				$kept++;
+			} else {
+				$hidden .= $piece;
+			}
+		}
+		if ( self::text_length( trim( wp_strip_all_tags( $hidden ) ) ) < 300 ) {
+			return $inner;
+		}
+		return $visible
+			. '<details class="cindemir-press-more"><summary>'
+			. '<span class="cindemir-press-more__open">Read the full text</span>'
+			. '<span class="cindemir-press-more__close">Show less</span>'
+			. '</summary>' . $hidden . '</details>';
 	}
 
 	/**
@@ -544,6 +630,61 @@ body:not(.home) .entry-content-wrapper h2{
 
 /* Do not fight WhatsApp FAB */
 #cindemir-wa-fallback{z-index:99999}
+
+/* —— Press page (EN, page 21): one card per press item —— */
+body.page-id-21 #av_section_2 .container{max-width:880px!important}
+body.page-id-21 #av_section_2 .template-page.content,
+body.page-id-21 #av_section_2 .entry-content-wrapper{padding-top:0!important}
+body.page-id-21 #av_section_2 .flex_column{
+  float:none!important;width:100%!important;margin:0 0 28px!important;
+  background:#fff;border:1px solid var(--cin-line);border-top:3px solid var(--cin-teal);
+  border-radius:4px;padding:30px 36px!important;
+  box-shadow:0 1px 2px rgba(11,31,40,.04),0 8px 24px rgba(11,31,40,.05);
+}
+body.page-id-21 #av_section_2 .flex_column:not(:has(p,h3,img,video,iframe)){display:none!important}
+body.page-id-21 #av_section_2 .avia_textblock{
+  color:var(--cin-text);font-size:1.02rem;line-height:1.75;overflow-wrap:anywhere;
+}
+body.page-id-21 #av_section_2 .avia_textblock p{margin:0 0 .9em}
+body.page-id-21 #av_section_2 .avia_textblock > p:first-child,
+body.page-id-21 #av_section_2 .avia_textblock > h3:first-child{
+  font-family:var(--cin-display);font-size:1.5rem;line-height:1.3;font-weight:600;
+  color:var(--cin-teal-deep);margin:0 0 .75rem;padding-bottom:.75rem;
+  border-bottom:1px solid var(--cin-line);text-transform:none;letter-spacing:0;
+}
+body.page-id-21 #av_section_2 .avia_textblock h3{
+  font-family:var(--cin-display);font-size:1.12rem;line-height:1.35;color:var(--cin-ink);
+  margin:1.4em 0 .5em;text-transform:none;letter-spacing:.01em;
+}
+body.page-id-21 #av_section_2 .avia_textblock a{color:var(--cin-teal);word-break:break-word}
+body.page-id-21 #av_section_2 .avia_textblock img[src*="white-1-copy-150x150"]{
+  float:left;width:56px!important;height:56px!important;border-radius:50%;object-fit:cover;margin:2px 14px 6px 0;
+}
+body.page-id-21 #av_section_2 .avia_textblock video{
+  display:block;width:100%!important;height:auto!important;max-width:100%;border-radius:4px;background:#000;
+}
+body.page-id-21 #av_section_2 .avia-gallery{margin-top:16px}
+body.page-id-21 #av_section_2 .avia-gallery .avia-gallery-thumb a{border-radius:4px;overflow:hidden}
+body.page-id-21 #av_section_2 .hr{display:none}
+body.page-id-21 .cindemir-press-more{margin-top:.25rem}
+body.page-id-21 .cindemir-press-more > summary{
+  display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;list-style:none;
+  font-size:.9rem;font-weight:600;letter-spacing:.02em;color:var(--cin-teal-deep);
+  border:1px solid var(--cin-teal);border-radius:2px;padding:.45rem .9rem;margin:.25rem 0 0;
+}
+body.page-id-21 .cindemir-press-more > summary::-webkit-details-marker{display:none}
+body.page-id-21 .cindemir-press-more > summary::after{content:"\\25BE";font-size:.8em}
+body.page-id-21 .cindemir-press-more[open] > summary{margin-bottom:1rem}
+body.page-id-21 .cindemir-press-more[open] > summary::after{content:"\\25B4"}
+body.page-id-21 .cindemir-press-more > summary:hover{background:var(--cin-teal);color:#fff}
+body.page-id-21 .cindemir-press-more__close,
+body.page-id-21 .cindemir-press-more[open] .cindemir-press-more__open{display:none}
+body.page-id-21 .cindemir-press-more[open] .cindemir-press-more__close{display:inline}
+@media only screen and (max-width:767px){
+  body.page-id-21 #av_section_2 .flex_column{padding:22px 18px!important;margin-bottom:20px!important}
+  body.page-id-21 #av_section_2 .avia_textblock > p:first-child,
+  body.page-id-21 #av_section_2 .avia_textblock > h3:first-child{font-size:1.25rem}
+}
 CSS;
 	}
 }
