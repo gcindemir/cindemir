@@ -2560,6 +2560,8 @@ final class Cindemir_SEO_Fixes {
 				. 'min-height:64px!important;height:64px!important;max-height:64px!important;'
 				. 'box-sizing:border-box!important;overflow:hidden!important}'
 				. '#top #header #header_meta,#header_meta{display:none!important;height:0!important;min-height:0!important}'
+				/* Enfold still reserves 88px header + 31px top bar (119px) above content. */
+				. '#top #main{padding-top:var(--cindemir-header-h,64px)!important}'
 				. '#top #header .logo img{width:44px!important;height:44px!important;aspect-ratio:1/1!important;'
 				. 'object-fit:contain!important;max-width:44px!important;max-height:44px!important}'
 				. '</style>';
