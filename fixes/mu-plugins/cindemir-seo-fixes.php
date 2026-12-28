@@ -230,6 +230,9 @@ final class Cindemir_SEO_Fixes {
 	);
 
 	const VERSION = '1.9.97';
+
+	const HOME_HERO_WEBP = 'https://cindemirlaw.com/wp-content/uploads/2026/11/cindemir-team-meeting-2026.png.webp';
+	const HOME_HERO_ALT  = 'Cindemir Law Office team reviewing documents in Istanbul';
 	/** Pin pull-plugins to this commit so stale branch CDNs cannot win. */
 	const DEPLOY_COMMIT = '4e399ff';
 
@@ -2428,12 +2431,8 @@ final class Cindemir_SEO_Fixes {
 
 	private static function lcp_preload_image() {
 		if ( is_front_page() || is_page( 15 ) ) {
-			$home = self::preferred_upload_image( 'uploads/2020/10/540664430' );
-			if ( $home ) {
-				return $home;
-			}
 			return array(
-				'url'  => 'https://cindemirlaw.com/wp-content/uploads/2020/10/540664430.jpg.webp',
+				'url'  => self::HOME_HERO_WEBP,
 				'type' => 'image/webp',
 			);
 		}
@@ -2514,7 +2513,10 @@ final class Cindemir_SEO_Fixes {
 		// Drop homepage-hero preload on non-home pages (wastes bandwidth, confuses LCP).
 		// Simple pattern — cls-fix buffer may re-add this after earlier passes.
 		if ( ! $is_home || $is_team ) {
-			$html = preg_replace( '#<link\b[^>]*540664430[^>]*>\s*#i', '', $html );
+			$html = preg_replace( '#<link\b[^>]*(?:540664430|cindemir-team-meeting-2026)[^>]*>\s*#i', '', $html );
+		} else {
+			// The homepage hero no longer uses this photo; a stale preload would download it for nothing.
+			$html = preg_replace( '#<link\b[^>]*rel=["\']preload["\'][^>]*540664430[^>]*>\s*#i', '', $html );
 		}
 
 		// Inject critical header lock before any other CSS if missing.
@@ -2538,33 +2540,6 @@ final class Cindemir_SEO_Fixes {
 		}
 
 		return $html;
-	}
-
-	/**
-	 * Pick WebP when the file exists on disk, otherwise fall back to JPEG.
-	 *
-	 * @param string $rel_without_ext Path under wp-content, without extension.
-	 * @return array{url:string,type:string}|null
-	 */
-	private static function preferred_upload_image( $rel_without_ext ) {
-		$rel_without_ext = ltrim( (string) $rel_without_ext, '/' );
-		$base            = trailingslashit( WP_CONTENT_DIR ) . $rel_without_ext;
-		$candidates      = array(
-			array( $base . '.webp', '.webp', 'image/webp' ),
-			array( $base . '.jpg.webp', '.jpg.webp', 'image/webp' ),
-			array( $base . '.jpeg.webp', '.jpeg.webp', 'image/webp' ),
-			array( $base . '.jpg', '.jpg', 'image/jpeg' ),
-			array( $base . '.jpeg', '.jpeg', 'image/jpeg' ),
-		);
-		foreach ( $candidates as $c ) {
-			if ( file_exists( $c[0] ) ) {
-				return array(
-					'url'  => content_url( $rel_without_ext . $c[1] ),
-					'type' => $c[2],
-				);
-			}
-		}
-		return null;
 	}
 
 	/**
@@ -2601,7 +2576,7 @@ final class Cindemir_SEO_Fixes {
 			}
 		}
 		if ( $is_home ) {
-			$needles[] = '540664430';
+			$needles[] = 'cindemir-team-meeting-2026';
 		}
 		if ( $is_team ) {
 			$needles[] = '3S9A8705';
@@ -4773,10 +4748,9 @@ final class Cindemir_SEO_Fixes {
 		if ( false === $gt ) {
 			return $html;
 		}
-		$src  = 'https://cindemirlaw.com/wp-content/uploads/2020/10/540664430.jpg';
 		$band = '<div class="cindemir-mobile-hero-photo">'
-			. '<img src="' . esc_url( $src ) . '" alt="Cindemir Law Office legal team in Istanbul" '
-			. 'width="800" height="533" decoding="async" fetchpriority="high" />'
+			. '<img src="' . esc_url( self::HOME_HERO_WEBP ) . '" alt="' . esc_attr( self::HOME_HERO_ALT ) . '" '
+			. 'width="1024" height="683" decoding="async" fetchpriority="high" />'
 			. '</div>';
 		return substr( $html, 0, $gt + 1 ) . $band . substr( $html, $gt + 1 );
 	}
@@ -5139,7 +5113,7 @@ public static function homepage_hero_styles() {
 		if ( ! ( is_front_page() || is_home() ) ) {
 			return;
 		}
-		$photo = esc_url( 'https://cindemirlaw.com/wp-content/uploads/2020/10/540664430.jpg.webp' );
+		$photo = esc_url( self::HOME_HERO_WEBP );
 		echo '<style id="cindemir-home-hero">'
 			. '.cindemir-mobile-hero-photo{display:none}'
 			/* Phones + tablets (Enfold burger range). */

@@ -24,7 +24,7 @@ final class Cindemir_Site_Design {
 	const VERSION = '1.0.2';
 	const MARKER  = 'READ_MORE_I18N_20260807';
 
-	const HERO_WEBP = 'https://cindemirlaw.com/wp-content/uploads/2020/10/540664430.jpg.webp';
+	const HERO_WEBP = 'https://cindemirlaw.com/wp-content/uploads/2026/11/cindemir-team-meeting-2026.png.webp';
 	const TEAM_WEBP = 'https://cindemirlaw.com/wp-content/uploads/2026/07/team-4person.jpg.webp';
 
 	public static function boot() {
