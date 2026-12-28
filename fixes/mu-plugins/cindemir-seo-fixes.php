@@ -457,6 +457,7 @@ final class Cindemir_SEO_Fixes {
 		add_filter( 'robots_txt', array( __CLASS__, 'filter_robots_txt' ), 99, 2 );
 		add_action( 'init', array( __CLASS__, 'maybe_rewrite_static_robots' ), 23 );
 		add_action( 'init', array( __CLASS__, 'maybe_write_llms_files' ), 24 );
+		add_action( 'rest_after_insert_page', array( __CLASS__, 'sync_avia_builder_data' ), 10, 1 );
 		add_action( 'wp_head', array( __CLASS__, 'llms_discovery_link' ), 3 );
 		add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', array( __CLASS__, 'exclude_utility_from_sitemap' ), 10 );
 		add_action( 'init', array( __CLASS__, 'apply_title_overrides_once' ), 22 );
@@ -6630,6 +6631,20 @@ public static function homepage_hero_styles() {
 
 	public static function filter_robots_txt( $output, $public ) {
 		return self::robots_txt_body();
+	}
+
+	/**
+	 * Enfold keeps a second copy of builder pages in _aviaLayoutBuilderCleanData and
+	 * loads the editor from it. Without this, opening a page that was updated over
+	 * REST in the builder and saving it would restore the old content.
+	 *
+	 * @param WP_Post $post Saved page.
+	 */
+	public static function sync_avia_builder_data( $post ) {
+		if ( ! ( $post instanceof WP_Post ) || 'active' !== get_post_meta( $post->ID, '_aviaLayoutBuilder_active', true ) ) {
+			return;
+		}
+		update_post_meta( $post->ID, '_aviaLayoutBuilderCleanData', wp_slash( $post->post_content ) );
 	}
 
 	/** Point crawlers at the AI discovery files. */

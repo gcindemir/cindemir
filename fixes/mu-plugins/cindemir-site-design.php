@@ -171,8 +171,8 @@ final class Cindemir_Site_Design {
 	}
 
 	/**
-	 * English press page (page 21): match the heading to the menu and fold long
-	 * press texts behind a native <details> toggle. Stored content is unchanged.
+	 * English press page (page 21): fold long press texts behind a native
+	 * <details> toggle. Stored content is unchanged.
 	 *
 	 * @param string $html HTML.
 	 * @return string
@@ -180,15 +180,6 @@ final class Cindemir_Site_Design {
 	private static function redesign_press_page( $html ) {
 		if ( false !== strpos( $html, 'class="cindemir-press-more"' ) ) {
 			return $html;
-		}
-		$out = preg_replace(
-			'#(<h1\b[^>]*av-special-heading-tag[^>]*>)\s*News\s*(?:<span\b[^>]*>)?\s*&(?:amp;)?\s*(?:</span>)?\s*Events\s*(</h1>)#i',
-			'$1Press <span class=\'special_amp\'>&amp;</span> Media$2',
-			$html,
-			1
-		);
-		if ( is_string( $out ) ) {
-			$html = $out;
 		}
 		$out = preg_replace_callback(
 			'#(<div class=[\'"]avia_textblock[^\'"]*[\'"][^>]*>)([\s\S]*?)(</div>\s*</section>)#i',
@@ -673,6 +664,26 @@ body.page-id-21 #av_section_2 .avia_textblock h3{
   margin:1.4em 0 .5em;text-transform:none;letter-spacing:.01em;
 }
 body.page-id-21 #av_section_2 .avia_textblock a{color:var(--cin-teal);word-break:break-word}
+body.page-id-21 #av_section_2 .cindemir-press-intro{
+  max-width:720px;margin:0 auto 32px;text-align:center;color:var(--cin-muted);font-size:1rem;line-height:1.7;
+}
+body.page-id-21 #av_section_2 .cindemir-press-intro p{text-align:center!important;margin:0}
+body.page-id-21 #av_section_2 ul.cindemir-press-links{
+  list-style:none!important;margin:1.1rem 0 0!important;padding:0!important;border-top:1px solid var(--cin-line);
+}
+body.page-id-21 #av_section_2 ul.cindemir-press-links li{
+  list-style:none!important;margin:0!important;padding:.65rem 0!important;
+  border-bottom:1px solid var(--cin-line);font-size:.95rem;line-height:1.5;
+}
+body.page-id-21 #av_section_2 ul.cindemir-press-links li::before{display:none!important}
+body.page-id-21 #av_section_2 .cindemir-press-outlet{
+  display:inline-block;min-width:10.5rem;margin-right:.5rem;font-weight:600;color:var(--cin-ink);
+}
+body.page-id-21 #av_section_2 .cindemir-press-type{color:var(--cin-muted);font-size:.85rem;white-space:nowrap}
+body.page-id-21 #av_section_2 p.cindemir-press-date{
+  margin:-.35rem 0 .8rem!important;font-size:.8rem;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--cin-teal);
+}
 body.page-id-21 #av_section_2 .avia_textblock img[src*="white-1-copy-150x150"]{
   float:left;width:56px!important;height:56px!important;border-radius:50%;object-fit:cover;margin:2px 14px 6px 0;
 }
@@ -700,6 +711,7 @@ body.page-id-21 .cindemir-press-more[open] .cindemir-press-more__close{display:i
   body.page-id-21 #av_section_2 .flex_column{padding:22px 18px!important;margin-bottom:20px!important}
   body.page-id-21 #av_section_2 .avia_textblock > p:first-child,
   body.page-id-21 #av_section_2 .avia_textblock > h3:first-child{font-size:1.25rem}
+  body.page-id-21 #av_section_2 .cindemir-press-outlet{display:block;min-width:0;margin:0 0 .1rem}
 }
 CSS;
 	}
