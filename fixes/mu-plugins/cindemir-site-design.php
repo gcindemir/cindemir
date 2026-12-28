@@ -562,11 +562,11 @@ body.page-id-21 #av_section_2 .flex_column,
   border-radius:4px;padding:30px 36px!important;
   box-shadow:0 1px 2px rgba(11,31,40,.04),0 8px 24px rgba(11,31,40,.05);
 }
-body.page-id-21 #av_section_2 .avia_textblock,
+body.page-id-21 #av_section_2 .flex_column .avia_textblock,
 .cindemir-press-card{
   color:var(--cin-text);font-size:1.02rem;line-height:1.75;overflow-wrap:anywhere;
 }
-body.page-id-21 #av_section_2 .avia_textblock p,
+body.page-id-21 #av_section_2 .flex_column .avia_textblock p,
 .cindemir-press-card p{margin:0 0 .9em;text-align:left!important}
 body.page-id-21 #av_section_2 .avia_textblock > h3:first-child,
 #top .cindemir-press-card > h3:first-child{
@@ -574,8 +574,9 @@ body.page-id-21 #av_section_2 .avia_textblock > h3:first-child,
   color:var(--cin-teal-deep);margin:0 0 .75rem;padding-bottom:.75rem;
   border-bottom:1px solid var(--cin-line);text-transform:none;letter-spacing:0;
 }
-body.page-id-21 #av_section_2 .avia_textblock a,
+body.page-id-21 #av_section_2 .flex_column .avia_textblock a,
 .cindemir-press-card a{color:var(--cin-teal);word-break:break-word}
+ul.cindemir-press-links a{text-decoration:underline;text-underline-offset:2px}
 .cindemir-press-intro{
   max-width:720px;margin:0 auto 32px;text-align:center;color:var(--cin-muted);font-size:1rem;line-height:1.7;
 }
