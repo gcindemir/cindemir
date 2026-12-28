@@ -2466,6 +2466,12 @@ final class Cindemir_SEO_Fixes {
 				'type' => 'image/webp',
 			);
 		}
+		if ( function_exists( 'is_page' ) && is_page( 19 ) ) {
+			$group = self::preferred_upload_image( 'uploads/2026/11/cindemir-law-office-team-1030x580' );
+			if ( $group ) {
+				return $group;
+			}
+		}
 		if ( function_exists( 'is_page' ) && is_page( array( 19, 2427, 16, 2 ) ) ) {
 			$team = self::team_lcp_image();
 			return array(
@@ -2640,6 +2646,7 @@ final class Cindemir_SEO_Fixes {
 			$needles[] = 'cindemir-team-meeting-2026';
 		}
 		if ( $is_team ) {
+			$needles[] = 'cindemir-law-office-team';
 			$needles[] = '3S9A8705';
 			$needles[] = 'wp-image-900045';
 		} elseif ( ! $is_home ) {
