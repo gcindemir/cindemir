@@ -4242,11 +4242,12 @@ final class Cindemir_SEO_Fixes {
 		if ( ! is_string( $html ) || '' === $html ) {
 			return $html;
 		}
+		// The language switcher (language_ru) and theme CSS (.single-post) appear on every page,
+		// so only the active language, og:locale, and the <body> class can identify a Russian post.
 		$is_ru = ( 'ru' === self::front_lang() )
 			|| false !== strpos( $html, 'og:locale" content="ru_RU"' )
-			|| false !== strpos( $html, "og:locale' content='ru_RU'" )
-			|| false !== strpos( $html, 'language_ru' );
-		$is_post = false !== strpos( $html, 'single-post' ) || false !== strpos( $html, 'post-template-default' );
+			|| false !== strpos( $html, "og:locale' content='ru_RU'" );
+		$is_post = (bool) preg_match( '/<body\b[^>]*\bclass=(["\'])[^"\']*\bsingle-post\b/i', $html );
 		if ( ! $is_ru || ! $is_post ) {
 			return $html;
 		}
