@@ -576,7 +576,7 @@ body.page-id-21 #av_section_2 .avia_textblock > h3:first-child,
 }
 body.page-id-21 #av_section_2 .flex_column .avia_textblock a,
 .cindemir-press-card a{color:var(--cin-teal);word-break:break-word}
-ul.cindemir-press-links a{text-decoration:underline;text-underline-offset:2px}
+#top ul.cindemir-press-links a{text-decoration:underline!important;text-underline-offset:2px}
 .cindemir-press-intro{
   max-width:720px;margin:0 auto 32px;text-align:center;color:var(--cin-muted);font-size:1rem;line-height:1.7;
 }
