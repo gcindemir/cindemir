@@ -193,11 +193,28 @@ final class Cindemir_Site_Design {
 		$out = preg_replace_callback(
 			'#(<div class=[\'"]avia_textblock[^\'"]*[\'"][^>]*>)([\s\S]*?)(</div>\s*</section>)#i',
 			static function ( $m ) {
-				return $m[1] . self::fold_press_text( $m[2] ) . $m[3];
+				return $m[1] . self::fold_press_text( self::split_press_title( $m[2] ) ) . $m[3];
 			},
 			$html
 		);
 		return is_string( $out ) ? $out : $html;
+	}
+
+	/**
+	 * The first paragraph is styled as the card title; a source line after its
+	 * line break (for example "Translation from: URL") is marked as a subtitle.
+	 *
+	 * @param string $inner Text block inner HTML.
+	 * @return string
+	 */
+	private static function split_press_title( $inner ) {
+		$out = preg_replace(
+			'#^(\s*<p\b[^>]*>)([\s\S]*?)<br\s*/?>\s*([\s\S]*?)(</p>)#i',
+			'$1$2<span class="cindemir-press-source">$3</span>$4',
+			$inner,
+			1
+		);
+		return is_string( $out ) ? $out : $inner;
 	}
 
 	/** Character length that does not depend on the mbstring extension. */
@@ -628,7 +645,7 @@ body:not(.home) .entry-content-wrapper h2{
 
 /* —— Press page (EN, page 21): one card per press item —— */
 body.page-id-21 #av_section_2 .container{max-width:880px!important}
-body.page-id-21 #av_section_2 .template-page.content,
+body.page-id-21 #av_section_2 .template-page.content{padding-top:40px!important}
 body.page-id-21 #av_section_2 .entry-content-wrapper{padding-top:0!important}
 body.page-id-21 #av_section_2 .flex_column{
   float:none!important;width:100%!important;margin:0 0 28px!important;
@@ -640,7 +657,11 @@ body.page-id-21 #av_section_2 .flex_column:not(:has(p,h3,img,video,iframe)){disp
 body.page-id-21 #av_section_2 .avia_textblock{
   color:var(--cin-text);font-size:1.02rem;line-height:1.75;overflow-wrap:anywhere;
 }
-body.page-id-21 #av_section_2 .avia_textblock p{margin:0 0 .9em}
+body.page-id-21 #av_section_2 .avia_textblock p{margin:0 0 .9em;text-align:left!important}
+body.page-id-21 #av_section_2 .cindemir-press-source{
+  display:block;margin-top:.4rem;font-family:"Open Sans",system-ui,sans-serif;font-size:.85rem;
+  font-weight:400;line-height:1.5;color:var(--cin-muted);
+}
 body.page-id-21 #av_section_2 .avia_textblock > p:first-child,
 body.page-id-21 #av_section_2 .avia_textblock > h3:first-child{
   font-family:var(--cin-display);font-size:1.5rem;line-height:1.3;font-weight:600;
