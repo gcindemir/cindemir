@@ -1900,7 +1900,33 @@ final class Cindemir_SEO_Fixes {
 	 */
 	public static function final_language_href_buffer( $html ) {
 		$html = self::rewrite_language_item_hrefs( $html );
+		$html = self::finalize_home_hero_photo( $html );
 		return self::fix_canonical_html( $html );
+	}
+
+	/**
+	 * Runs after every other buffer, including the server-only LCP Safe plugin,
+	 * which still writes the old hero photo into the mobile band and preloads.
+	 */
+	private static function finalize_home_hero_photo( $html ) {
+		if ( ! is_string( $html ) || '' === $html ) {
+			return $html;
+		}
+		$fixed = preg_replace( '#(/wp-content/uploads/[^\s"\'()<>]+\.(?:jpe?g|png|gif|webp|svg))/?\?lang=[a-z-]+#i', '$1', $html );
+		if ( is_string( $fixed ) ) {
+			$html = $fixed;
+		}
+		if ( ! preg_match( '/<body[^>]*\bclass=(["\'])[^"\']*\bhome\b/i', $html ) ) {
+			return $html;
+		}
+		$img   = '<img src="' . esc_url( self::HOME_HERO_WEBP ) . '" alt="' . esc_attr( self::HOME_HERO_ALT ) . '"'
+			. ' width="1024" height="683" decoding="async" loading="eager" fetchpriority="high" />';
+		$fixed = preg_replace( '#(<div class=(["\'])cindemir-mobile-hero-photo\2>)\s*<img\b[^>]*>#i', '$1' . $img, $html );
+		if ( is_string( $fixed ) ) {
+			$html = $fixed;
+		}
+		$fixed = preg_replace( '#<link\b[^>]*rel=(["\'])preload\1[^>]*540664430[^>]*>\s*#i', '', $html );
+		return is_string( $fixed ) ? $fixed : $html;
 	}
 
 	public static function rewrite_language_item_hrefs( $html ) {
