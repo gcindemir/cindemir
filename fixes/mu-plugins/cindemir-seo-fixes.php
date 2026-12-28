@@ -1,8 +1,9 @@
 <?php
-/* SERVICES_EMBED_DEPLOY_MARKER 1.9.96 + SERVICES_BLANK_FIX_20260715 + TEAM_PHOTO_SYNC_20260718B + ELENA_ZARA_RU_BIO_20260718 + ELENA_ZARA_BAR_SAFE_20260718 + SCHEMA_FIX_20260718 + BACKUP_WP_CRON_20260719 + RU_HREFLANG_404_20260801 + AHREFS_AUG2026 + AHREFS_AUG5_20260805 + GA4_DISABLE_INVALID_ID_20260805 + BREADCRUMB_SAFE_EXPAND_20260805 + BREADCRUMB_QUALITY_FIX_20260805 + LCP_ALL_PAGES_20260805 + LCP_HELPERS_RESTORE_20260805 + HEADER_BRAND_FIT_20260805 + REMOVE_OUR_VIDEOS_FOOTER_20260805 + FOOTER_BADGE_CLS_20260805 + LCP_ABOUT_TEAM_UNLAZY_20260806 + PSI_ABOUT_CLS_20260806 + PSI_GENERAL_FIX_20260806 + GSC_BREADCRUMB_ITEMLIST_20260807 + SITE_DESIGN_20260807 + BREADCRUMB_HOMEPAGE_GSC_20260809 + WEBPAGE_BREADCRUMB_DANGLING_20260809 + ARTICLE_IMAGE_RICH_20260809 + HEADER_BRAND_NO_NL_20260809 + MENU_OPEN_FIX_20260809 + BREADCRUMB_ARTICLES_HUB_20260811 + BREADCRUMB_POST_REBUILD_20260811 + TRAFFIC_LANG_404_20261227 + CANONICAL_LANG_20261227 + HOME_ALIAS_20261227 + AI_DISCOVERY_20261227 */
+/* SERVICES_EMBED_DEPLOY_MARKER 1.9.96 + SERVICES_BLANK_FIX_20260715 + TEAM_PHOTO_SYNC_20260718B + ELENA_ZARA_RU_BIO_20260718 + ELENA_ZARA_BAR_SAFE_20260718 + SCHEMA_FIX_20260718 + BACKUP_WP_CRON_20260719 + RU_HREFLANG_404_20260801 + AHREFS_AUG2026 + AHREFS_AUG5_20260805 + GA4_DISABLE_INVALID_ID_20260805 + BREADCRUMB_SAFE_EXPAND_20260805 + BREADCRUMB_QUALITY_FIX_20260805 + LCP_ALL_PAGES_20260805 + LCP_HELPERS_RESTORE_20260805 + HEADER_BRAND_FIT_20260805 + REMOVE_OUR_VIDEOS_FOOTER_20260805 + FOOTER_BADGE_CLS_20260805 + LCP_ABOUT_TEAM_UNLAZY_20260806 + PSI_ABOUT_CLS_20260806 + PSI_GENERAL_FIX_20260806 + GSC_BREADCRUMB_ITEMLIST_20260807 + SITE_DESIGN_20260807 + BREADCRUMB_HOMEPAGE_GSC_20260809 + WEBPAGE_BREADCRUMB_DANGLING_20260809 + ARTICLE_IMAGE_RICH_20260809 + HEADER_BRAND_NO_NL_20260809 + MENU_OPEN_FIX_20260809 + BREADCRUMB_ARTICLES_HUB_20260811 + BREADCRUMB_POST_REBUILD_20260811 + TRAFFIC_LANG_404_20261227 + CANONICAL_LANG_20261227 + HOME_ALIAS_20261227 + AI_DISCOVERY_20261227 + SISTER_LINKS_20261228 */
 /**
  * Plugin Name: Cindemir SEO Fixes
  * Description: Full Ahrefs cleanup: redirect href rewrite, flatten hops, H1/alts/orphans, author disable, title trim.
+ * Version: 1.9.98
  * Version: 1.9.97
  * Version: 1.9.96
  * SERVICES_BLANK_FIX_20260715
@@ -10,6 +11,7 @@
  * CANONICAL_LANG_20261227
  * HOME_ALIAS_20261227
  * AI_DISCOVERY_20261227
+ * SISTER_LINKS_20261228
  * RU_HREFLANG_404_20260801
  * AHREFS_AUG2026
  * AHREFS_AUG5_20260805
@@ -229,7 +231,7 @@ final class Cindemir_SEO_Fixes {
 		'/russian/wp-content/uploads/2014/11/white-2-copy.jpg' => '/wp-content/uploads/2020/10/white-2-copy-300x300.jpg',
 	);
 
-	const VERSION = '1.9.97';
+	const VERSION = '1.9.98';
 
 	const HOME_HERO_WEBP = 'https://cindemirlaw.com/wp-content/uploads/2026/11/cindemir-team-meeting-2026.png.webp';
 	const HOME_HERO_ALT  = 'Cindemir Law Office team reviewing documents in Istanbul';
@@ -1120,7 +1122,8 @@ final class Cindemir_SEO_Fixes {
 					continue;
 				}
 				if ( 'cindemir-seo-fixes.php' === $name
-					&& ( ( false === strpos( $tmp, 'Version: 1.9.97' )
+					&& ( ( false === strpos( $tmp, 'Version: 1.9.98' )
+							&& false === strpos( $tmp, 'Version: 1.9.97' )
 							&& false === strpos( $tmp, 'Version: ' . self::VERSION ) )
 						|| false === strpos( $tmp, 'BACKUP_WP_CRON_20260719' )
 						|| false === strpos( $tmp, 'PSI_GENERAL_FIX_20260806' )
@@ -1902,6 +1905,7 @@ final class Cindemir_SEO_Fixes {
 	public static function final_language_href_buffer( $html ) {
 		$html = self::rewrite_language_item_hrefs( $html );
 		$html = self::finalize_home_hero_photo( $html );
+		$html = self::inject_sister_article_link( $html );
 		return self::fix_canonical_html( $html );
 	}
 
@@ -5644,6 +5648,8 @@ public static function homepage_hero_styles() {
 		$exclude[] = 'cindemir-header-brand-js';
 		$exclude[] = 'cindemir-header-brand';
 		$exclude[] = 'cindemir-lang-switch';
+		$exclude[] = 'cindemir-sister-link';
+		$exclude[] = 'cindemirSisterLink';
 		$exclude[] = 'cindemir-contact-form-fallback';
 		$exclude[] = 'cindemir-whatsapp-fallback';
 		$exclude[] = 'cindemir-privacy-form';
@@ -6976,6 +6982,788 @@ LLMS;
 LLMS;
 		return $base . $extra;
 	}
+
+
+
+	/**
+	 * Add the matching cindemir.av.tr article as one ordinary item in the
+	 * existing related-link list at the end of a post.
+	 *
+	 * @param string $html Full page HTML.
+	 * @return string
+	 */
+	private static function inject_sister_article_link( $html ) {
+		if ( ! is_string( $html ) || '' === $html ) {
+			return $html;
+		}
+		if ( false !== strpos( $html, 'cindemir-sister-link' ) ) {
+			return $html;
+		}
+		if ( ! preg_match( '/<body[^>]*\bsingle-post\b/i', $html ) ) {
+			return $html;
+		}
+		$slug = self::sister_source_slug( $html );
+		if ( '' === $slug || ! isset( self::$sister_article_links[ $slug ] ) ) {
+			return $html;
+		}
+		$row  = self::$sister_article_links[ $slug ];
+		$url  = isset( $row['url'] ) ? (string) $row['url'] : '';
+		if ( '' === $url || false !== strpos( $html, $url ) ) {
+			return $html;
+		}
+		$lang  = self::sister_page_lang( $html );
+		$label = isset( $row[ $lang ] ) ? (string) $row[ $lang ] : '';
+		if ( '' === $label ) {
+			$label = isset( $row['en'] ) ? (string) $row['en'] : '';
+		}
+		if ( '' === $label ) {
+			return $html;
+		}
+		$safe_url   = htmlspecialchars( $url, ENT_QUOTES, 'UTF-8' );
+		$safe_label = htmlspecialchars( $label, ENT_QUOTES, 'UTF-8' );
+		$block      = '<style id="cindemir-sister-link-css">.cindemir-sister-link{margin:0.4rem 0 0.8rem;font-size:0.95em;line-height:1.45}.cindemir-sister-link a{color:inherit;text-decoration:none}.cindemir-sister-fallback{margin:1.1rem 0 0;padding-top:0.2rem}.cindemir-sister-fallback a:before{content:"• "}</style>'
+			. '<div id="cindemir-sister-link" class="cindemir-sister-link" data-nowprocket>'
+			. '<a href="' . $safe_url . '">' . $safe_label . '</a></div>'
+			. '<script id="cindemir-sister-link-js" data-nowprocket data-no-optimize="1" data-cfasync="false">'
+			. self::sister_link_script()
+			. '</script>';
+		if ( false !== strpos( $html, 'ctx-module-container' ) ) {
+			$replaced = preg_replace(
+				'/<div class=(["\'])ctx-module-container\b/i',
+				$block . '<div class=$1ctx-module-container',
+				$html,
+				1
+			);
+			if ( is_string( $replaced ) && $replaced !== $html ) {
+				return $replaced;
+			}
+		}
+		if ( false !== stripos( $html, '</article>' ) ) {
+			return preg_replace( '/<\/article>/i', $block . '</article>', $html, 1 );
+		}
+		return $html;
+	}
+
+	/**
+	 * English slug for the current post, including translated permalinks.
+	 *
+	 * @param string $html Page HTML.
+	 * @return string
+	 */
+	private static function sister_source_slug( $html ) {
+		if ( preg_match( '/hreflang=(["\'])en\1[^>]*href=(["\'])https?:\/\/cindemirlaw\.com\/([^"\']+)\2/i', $html, $m )
+			|| preg_match( '/href=(["\'])https?:\/\/cindemirlaw\.com\/([^"\']+)\1[^>]*hreflang=(["\'])en\3/i', $html, $m2 ) ) {
+			$raw = isset( $m[3] ) ? $m[3] : ( isset( $m2[2] ) ? $m2[2] : '' );
+			$raw = rawurldecode( $raw );
+			$raw = preg_replace( '/[?#].*$/', '', $raw );
+			$raw = trim( (string) $raw, '/' );
+			if ( '' !== $raw ) {
+				return $raw;
+			}
+		}
+		if ( preg_match( '/<link[^>]+rel=(["\'])canonical\1[^>]+href=(["\'])https?:\/\/cindemirlaw\.com\/([^"\']+)\2/i', $html, $m ) ) {
+			$raw = trim( rawurldecode( $m[3] ), '/' );
+			if ( '' !== $raw && false === strpos( $raw, '?' ) ) {
+				return $raw;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * @param string $html Page HTML.
+	 * @return string en|ru|zh
+	 */
+	private static function sister_page_lang( $html ) {
+		if ( ! empty( $_GET['lang'] ) ) {
+			$get = strtolower( sanitize_key( wp_unslash( $_GET['lang'] ) ) );
+			if ( 'ru' === $get ) {
+				return 'ru';
+			}
+			if ( 0 === strpos( $get, 'zh' ) ) {
+				return 'zh';
+			}
+		}
+		if ( preg_match( '/<html[^>]+lang=(["\'])([^"\']+)\1/i', $html, $m ) ) {
+			$l = strtolower( $m[2] );
+			if ( 0 === strpos( $l, 'ru' ) ) {
+				return 'ru';
+			}
+			if ( 0 === strpos( $l, 'zh' ) ) {
+				return 'zh';
+			}
+		}
+		if ( preg_match( '/property=(["\'])og:locale\1[^>]*content=(["\'])ru_RU\2/i', $html )
+			|| preg_match( '/content=(["\'])ru_RU\1[^>]*property=(["\'])og:locale\2/i', $html ) ) {
+			return 'ru';
+		}
+		if ( preg_match( '/property=(["\'])og:locale\1[^>]*content=(["\'])zh/i', $html )
+			|| preg_match( '/content=(["\'])zh[^"\']*\1[^>]*property=(["\'])og:locale\2/i', $html ) ) {
+			return 'zh';
+		}
+		return 'en';
+	}
+
+	/**
+	 * Move the sister link into the existing Contextly or Related guides list.
+	 *
+	 * @return string
+	 */
+	private static function sister_link_script() {
+		return '(function(){var box=document.getElementById("cindemir-sister-link");if(!box)return;var a=box.querySelector("a");if(!a)return;var href=a.getAttribute("href")||"";var label=a.textContent||"";function placed(){return !!document.querySelector(\'a[data-cindemir-sister="1"]\');}function intoContextly(){var lists=document.querySelectorAll(".ctx-links-content");if(!lists.length)return false;var list=lists[lists.length-1];if(list.querySelector(\'a[href="\'+href+\'"]\')){box.parentNode&&box.parentNode.removeChild(box);return true;}var n=list.querySelectorAll(".ctx-link").length+1;var wrap=document.createElement("div");wrap.className="ctx-link ctx-"+n;var title=document.createElement("div");title.className="ctx-link-title";var link=document.createElement("a");link.href=href;link.className="ctx-clearfix ctx-nodefs";link.setAttribute("data-cindemir-sister","1");var bullet=document.createElement("span");bullet.className="ctx-icon ctx-bullet";link.appendChild(bullet);link.appendChild(document.createTextNode(label));title.appendChild(link);wrap.appendChild(title);list.appendChild(wrap);box.parentNode&&box.parentNode.removeChild(box);return true;}function intoGuides(){var ul=document.querySelector(".cindemir-p0-hub-links ul");if(!ul)return false;if(ul.querySelector(\'a[href="\'+href+\'"]\')){box.parentNode&&box.parentNode.removeChild(box);return true;}var li=document.createElement("li");var link=a.cloneNode(true);link.setAttribute("data-cindemir-sister","1");li.appendChild(link);ul.appendChild(li);box.parentNode&&box.parentNode.removeChild(box);return true;}function fallback(){if(placed()||!box.parentNode)return;box.className="cindemir-sister-link cindemir-sister-fallback";}var tries=0;var timer=setInterval(function(){tries++;if(intoContextly()){clearInterval(timer);return;}if(tries>24){clearInterval(timer);if(!intoGuides())fallback();}},250);if(document.readyState==="complete"){setTimeout(function(){if(!placed())intoContextly();},800);}})();';
+	}
+
+
+	private static $sister_article_links = array(
+		'enforcing-georgian-court-judgments-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/gurcistan-mahkeme-kararlarinin-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Georgian Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Грузии в Турции',
+			'zh' => '格鲁吉亚法院判决在土耳其的承认与执行',
+		),
+		'enforcing-albanian-court-judgments-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/arnavutluk-kararlarinin-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Albanian Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Албании в Турции',
+			'zh' => '阿尔巴尼亚法院判决在土耳其的承认与执行',
+		),
+		'enforcing-kazakhstan-court-judgments-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/kazakistan-mahkeme-kararlarinin-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Kazakhstan Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Казахстана в Турции',
+			'zh' => '哈萨克斯坦法院判决在土耳其的承认与执行',
+		),
+		'enforcing-an-algerian-court-judgment-in-turkiye' => array(
+			'url' => 'https://cindemir.av.tr/cezayir-mahkeme-kararlarin-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Algerian Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Алжира в Турции',
+			'zh' => '阿尔及利亚法院判决在土耳其的承认与执行',
+		),
+		'recognition-and-enforcement-of-austrian-judgments-in-turkiye-treaty-reciprocity-and-court-practice' => array(
+			'url' => 'https://cindemir.av.tr/avusturya-mahkeme-kararlarinin-tanima-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Austrian Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Австрии в Турции',
+			'zh' => '奥地利法院判决在土耳其的承认与执行',
+		),
+		'enforcement-of-foreign-judgments-austria-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/avusturya-mahkeme-kararlarinin-tanima-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Austrian Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Австрии в Турции',
+			'zh' => '奥地利法院判决在土耳其的承认与执行',
+		),
+		'enforcing-italian-court-judgments-in-turkey-treaty-reciprocity-and-key-case-law' => array(
+			'url' => 'https://cindemir.av.tr/italyan-mahkeme-kararlarinin-turkiyede-taninmasi-ve-tenfizi-ikili-mukavelename-ve-yargitay-kararlari/',
+			'en' => 'Recognition and Enforcement of Italian Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Италии в Турции',
+			'zh' => '意大利法院判决在土耳其的承认与执行',
+		),
+		'german-court-judgments-in-turkey-reciprocity-and-the-limits-of-the-case-law' => array(
+			'url' => 'https://cindemir.av.tr/almanya-mahkeme-kararlarinin-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of German Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Германии в Турции',
+			'zh' => '德国法院判决在土耳其的承认与执行',
+		),
+		'p91' => array(
+			'url' => 'https://cindemir.av.tr/rusya-federasyonu-kararlarinin-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Russian Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов России в Турции',
+			'zh' => '俄罗斯法院判决在土耳其的承认与执行',
+		),
+		'enforcement-of-russian-court-judgments-in-turkiye-ru' => array(
+			'url' => 'https://cindemir.av.tr/rusya-federasyonu-kararlarinin-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Russian Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов России в Турции',
+			'zh' => '俄罗斯法院判决在土耳其的承认与执行',
+		),
+		'enforcement-of-a-foreign-romania-judgment-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/romanya-mahkeme-kararlarinin-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Romanian Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Румынии в Турции',
+			'zh' => '罗马尼亚法院判决在土耳其的承认与执行',
+		),
+		'enforcement-of-a-foreign-poland-judgment-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/polonya-mahkeme-kararlarinin-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Polish Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Польши в Турции',
+			'zh' => '波兰法院判决在土耳其的承认与执行',
+		),
+		'enforcement-of-a-chinese-foreign-judgment-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/cin-kararlarinin-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Chinese Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Китая в Турции',
+			'zh' => '中国法院判决在土耳其的承认与执行',
+		),
+		'enforcement-of-a-foreign-iran-judgment-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/iran-mahkeme-kararlarinin-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Iranian Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение решений судов Ирана в Турции',
+			'zh' => '伊朗法院判决在土耳其的承认与执行',
+		),
+		'enforcement-of-a-foreign-decision-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/yabanci-mahkeme-kararlarinin-turkiyede-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Foreign Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение иностранных судебных решений в Турции',
+			'zh' => '外国法院判决在土耳其的承认与执行',
+		),
+		'tort-law-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/yabanci-mahkeme-kararlarinin-turkiyede-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Foreign Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение иностранных судебных решений в Турции',
+			'zh' => '外国法院判决在土耳其的承认与执行',
+		),
+		'enforcement-of-uk-judgments-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/yabanci-mahkeme-kararlarinin-turkiyede-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Foreign Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение иностранных судебных решений в Турции',
+			'zh' => '外国法院判决在土耳其的承认与执行',
+		),
+		'enforcement-of-us-judgments-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/yabanci-mahkeme-kararlarinin-turkiyede-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Foreign Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение иностранных судебных решений в Турции',
+			'zh' => '外国法院判决在土耳其的承认与执行',
+		),
+		'enforcement-of-a-foreign-ukraine-judgment-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/yabanci-mahkeme-kararlarinin-turkiyede-taninmasi-ve-tenfizi/',
+			'en' => 'Recognition and Enforcement of Foreign Judgments in Türkiye',
+			'ru' => 'Признание и приведение в исполнение иностранных судебных решений в Турции',
+			'zh' => '外国法院判决在土耳其的承认与执行',
+		),
+		'enforcement-and-recognition-of-foreign-arbitral-awards-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/uncitral-hakem-karari-turkiyede-tenfiz-yargitay-2026/',
+			'en' => 'Enforcement of Foreign Arbitral Awards in Türkiye',
+			'ru' => 'Приведение в исполнение иностранных арбитражных решений в Турции',
+			'zh' => '外国仲裁裁决在土耳其的执行',
+		),
+		'international-private' => array(
+			'url' => 'https://cindemir.av.tr/uncitral-hakem-karari-turkiyede-tenfiz-yargitay-2026/',
+			'en' => 'Enforcement of Foreign Arbitral Awards in Türkiye',
+			'ru' => 'Приведение в исполнение иностранных арбитражных решений в Турции',
+			'zh' => '外国仲裁裁决在土耳其的执行',
+		),
+		'smart-contracts-legal-enforceability-turkey' => array(
+			'url' => 'https://cindemir.av.tr/akilli-sozlesmeler-turk-hukuku/',
+			'en' => 'Smart Contracts under Turkish Law',
+			'ru' => 'Смарт-контракты по турецкому праву',
+			'zh' => '土耳其法下的智能合约',
+		),
+		'dao-regulation-legal-status-turkey' => array(
+			'url' => 'https://cindemir.av.tr/dao-nedir-turk-hukukundaki-yeri/',
+			'en' => 'DAOs and Their Legal Status in Türkiye',
+			'ru' => 'DAO и их правовой статус в Турции',
+			'zh' => 'DAO及其在土耳其法中的地位',
+		),
+		'deportation-law-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/sinirdisi-kararinin-iptali/',
+			'en' => 'Annulment of a Deportation Decision in Türkiye',
+			'ru' => 'Отмена решения о депортации в Турции',
+			'zh' => '土耳其驱逐出境决定的撤销',
+		),
+		'how-to-lift-entry-ban-to-turkey' => array(
+			'url' => 'https://cindemir.av.tr/turkiyeye-giris-yasagini-kaldirma-davasi/',
+			'en' => 'Lifting an Entry Ban to Türkiye',
+			'ru' => 'Снятие запрета на въезд в Турцию',
+			'zh' => '如何解除土耳其入境禁令',
+		),
+		'judicial-review-g87-entry-bans-turkiye' => array(
+			'url' => 'https://cindemir.av.tr/turkiyeye-giris-yasagini-kaldirma-davasi/',
+			'en' => 'Lifting an Entry Ban to Türkiye',
+			'ru' => 'Снятие запрета на въезд в Турцию',
+			'zh' => '如何解除土耳其入境禁令',
+		),
+		'overcoming-the-5-year-entry-ban-in-turkey-a-path-to-redemption' => array(
+			'url' => 'https://cindemir.av.tr/turkiyeye-giris-yasagini-kaldirma-davasi/',
+			'en' => 'Lifting an Entry Ban to Türkiye',
+			'ru' => 'Снятие запрета на въезд в Турцию',
+			'zh' => '如何解除土耳其入境禁令',
+		),
+		'escrow-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/escrow-nedir/',
+			'en' => 'Escrow under Turkish Law',
+			'ru' => 'Эскроу по турецкому праву',
+			'zh' => '土耳其法下的托管安排',
+		),
+		'escrow-account-turkey' => array(
+			'url' => 'https://cindemir.av.tr/escrow-hesabi/',
+			'en' => 'Escrow Accounts in Türkiye',
+			'ru' => 'Счета эскроу в Турции',
+			'zh' => '土耳其托管账户',
+		),
+		'escrow-agency-escrow-agreement' => array(
+			'url' => 'https://cindemir.av.tr/escrow-nedir/',
+			'en' => 'Escrow under Turkish Law',
+			'ru' => 'Эскроу по турецкому праву',
+			'zh' => '土耳其法下的托管安排',
+		),
+		'legal-opinion-and-expert-opinion-in-turkey-why-the-distinction-matters' => array(
+			'url' => 'https://cindemir.av.tr/hukuki-mutalaa-ile-uzman-gorusu-arasindaki-ayrim-ve-uygulamadaki-onemi-2/',
+			'en' => 'Legal Opinion and Expert Opinion in Türkiye',
+			'ru' => 'Юридическое заключение и экспертное мнение в Турции',
+			'zh' => '土耳其法律意见与专家意见的区别',
+		),
+		'how-to-apply-to-the-european-court-of-human-rights-echr-legal-conditions-and-procedure' => array(
+			'url' => 'https://cindemir.av.tr/aihm-basvurusu-nasil-yapilir-avrupa-insan-haklari-mahkemesi-basvuru-sartlari-ve-sureci/',
+			'en' => 'How to Apply to the European Court of Human Rights',
+			'ru' => 'Как подать жалобу в Европейский суд по правам человека',
+			'zh' => '如何向欧洲人权法院提出申请',
+		),
+		'turkish-companies-before-the-court-of-justice-of-the-european-union' => array(
+			'url' => 'https://cindemir.av.tr/avrupa-birligi-adalet-divani-dava-basvurusu/',
+			'en' => 'Applications before the Court of Justice of the European Union',
+			'ru' => 'Обращение в Суд Европейского союза',
+			'zh' => '向欧盟法院提起诉讼',
+		),
+		'cross-border-crypto-fraud-investigation-in-turkiye' => array(
+			'url' => 'https://cindemir.av.tr/sinir-otesi-kripto-varlik-dolandiriciligi-sorusturma/',
+			'en' => 'Cross-Border Crypto-Asset Fraud Investigations in Türkiye',
+			'ru' => 'Трансграничное расследование мошенничества с криптоактивами в Турции',
+			'zh' => '土耳其跨境加密资产欺诈调查',
+		),
+		'crypto-asset-fraud-common-schemes-legal-analysis-what-victims-should-do' => array(
+			'url' => 'https://cindemir.av.tr/kripto-varlik-dolandiriciligi-yaygin-yontemler-hukuki-degerlendirme-ve-magdurlar-icin-yol-haritasi/',
+			'en' => 'Crypto-Asset Fraud: Schemes and Legal Assessment',
+			'ru' => 'Мошенничество с криптоактивами: схемы и правовая оценка',
+			'zh' => '加密资产欺诈：常见手法与法律评估',
+		),
+		'crypto-asset-fraud-in-turkey-legal-perspective' => array(
+			'url' => 'https://cindemir.av.tr/kripto-varlik-dolandiriciligi-yontemler-ve-hukuki-degerlendirme/',
+			'en' => 'Crypto-Asset Fraud under Turkish Law',
+			'ru' => 'Мошенничество с криптоактивами по турецкому праву',
+			'zh' => '土耳其法下的加密资产欺诈',
+		),
+		'a-practical-overview-of-crypto-asset-service-providers-and-platforms-in-turkiye' => array(
+			'url' => 'https://cindemir.av.tr/turkiyede-kripto-varlik-hizmet-saglayicilari-ve-platformlar-hakkinda-genel-bakis/',
+			'en' => 'Crypto-Asset Service Providers and Platforms in Türkiye',
+			'ru' => 'Поставщики услуг и платформы криптоактивов в Турции',
+			'zh' => '土耳其加密资产服务商与平台概览',
+		),
+		'turk-hukukunda-kripto-varliklarin-duzenlenmesi' => array(
+			'url' => 'https://cindemir.av.tr/kripto-varliklar-hukuki-nitelik-mulkiyet-hakki/',
+			'en' => 'Legal Nature of Crypto Assets in Türkiye',
+			'ru' => 'Правовая природа криптоактивов в Турции',
+			'zh' => '土耳其加密资产的法律性质',
+		),
+		'administration-of-crypto-assets-under-turkish-law' => array(
+			'url' => 'https://cindemir.av.tr/kripto-varliklar-hukuki-nitelik-mulkiyet-hakki/',
+			'en' => 'Legal Nature of Crypto Assets in Türkiye',
+			'ru' => 'Правовая природа криптоактивов в Турции',
+			'zh' => '土耳其加密资产的法律性质',
+		),
+		'new-crypto-asset-regulation-of-turkey-and-understanding-provisions-related-to-crypto-asset-service-providers-casps' => array(
+			'url' => 'https://cindemir.av.tr/mica-kripto-varlik-hizmet-saglayicilari-yukumlulukleri/',
+			'en' => 'Crypto-Asset Service Providers under MiCA',
+			'ru' => 'Поставщики услуг криптоактивов по MiCA',
+			'zh' => 'MiCA下加密资产服务商的义务',
+		),
+		'eu-ai-act-prohibited-practices-and-compliance-obligations' => array(
+			'url' => 'https://cindemir.av.tr/ab-yapay-zeka-tuzugu-ve-uygunluk-yukumlulukleri-yasaklanan-uygulamalar/',
+			'en' => 'EU AI Act: Prohibited Practices and Compliance',
+			'ru' => 'Закон ЕС об ИИ: запрещённые практики и обязанности',
+			'zh' => '欧盟人工智能法：禁止性做法与合规义务',
+		),
+		'eu-legal-representative-services-for-ai-companies-outside-the-european-union' => array(
+			'url' => 'https://cindemir.av.tr/avrupa-birligi-yapay-zeka-tuzugu-kapsaminda-yetkili-temsilci-atama-yukumlulugu-ve-turkiyedeki-danismanlik-hizmetimiz/',
+			'en' => 'Authorised Representative under the EU AI Act',
+			'ru' => 'Уполномоченный представитель по Закону ЕС об ИИ',
+			'zh' => '欧盟人工智能法下的授权代表',
+		),
+		'liaison-offices-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/yabanci-irtibat-burosu-kurulusu/',
+			'en' => 'Establishing a Foreign Liaison Office in Türkiye',
+			'ru' => 'Открытие иностранного представительства в Турции',
+			'zh' => '在土耳其设立外国联络处',
+		),
+		'opening-a-company-in-turkey-for-foreigners' => array(
+			'url' => 'https://cindemir.av.tr/anonim-sirket-kurmak-turk-ticaret-kanunu-kapsaminda-sirket-kurma-ve-esas-sozlesme-duzenleme-rehberi-2/',
+			'en' => 'Forming a Joint-Stock Company in Türkiye',
+			'ru' => 'Учреждение акционерного общества в Турции',
+			'zh' => '在土耳其设立股份公司',
+		),
+		'can-russian-establish-a-company-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/anonim-sirket-kurmak-turk-ticaret-kanunu-kapsaminda-sirket-kurma-ve-esas-sozlesme-duzenleme-rehberi-2/',
+			'en' => 'Forming a Joint-Stock Company in Türkiye',
+			'ru' => 'Учреждение акционерного общества в Турции',
+			'zh' => '在土耳其设立股份公司',
+		),
+		'starting-a-company-in-turkey-a-comprehensive-guide-for-entrepreneurs' => array(
+			'url' => 'https://cindemir.av.tr/anonim-sirket-kurmak-turk-ticaret-kanunu-kapsaminda-sirket-kurma-ve-esas-sozlesme-duzenleme-rehberi-2/',
+			'en' => 'Forming a Joint-Stock Company in Türkiye',
+			'ru' => 'Учреждение акционерного общества в Турции',
+			'zh' => '在土耳其设立股份公司',
+		),
+		'turkish-citizenship-law-in-english' => array(
+			'url' => 'https://cindemir.av.tr/turk-vatandasligi-basvurusu-reddi-ve-iptal-davasi/',
+			'en' => 'Refusal of a Turkish Citizenship Application',
+			'ru' => 'Отказ в заявлении о турецком гражданстве',
+			'zh' => '土耳其国籍申请被拒与撤销之诉',
+		),
+		'insurance-arbitration-and-compensation-claims-regarding-car-accidents-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/trafik-kazalari-ve-tazminat-miktari/',
+			'en' => 'Traffic Accidents and Compensation in Türkiye',
+			'ru' => 'ДТП и компенсация в Турции',
+			'zh' => '土耳其交通事故与赔偿',
+		),
+		'car-accident-in-turkey-and-legal-compensation-issues' => array(
+			'url' => 'https://cindemir.av.tr/trafik-kazalari-ve-tazminat-miktari/',
+			'en' => 'Traffic Accidents and Compensation in Türkiye',
+			'ru' => 'ДТП и компенсация в Турции',
+			'zh' => '土耳其交通事故与赔偿',
+		),
+		'accidents-on-the-road-in-turkey-car-crashes-traffic-accidents' => array(
+			'url' => 'https://cindemir.av.tr/trafik-kazalari-ve-tazminat-miktari/',
+			'en' => 'Traffic Accidents and Compensation in Türkiye',
+			'ru' => 'ДТП и компенсация в Турции',
+			'zh' => '土耳其交通事故与赔偿',
+		),
+		'personal-injury-and-car-accidents-under-turkish-law' => array(
+			'url' => 'https://cindemir.av.tr/yabanci-uyruklu-trafik-kazasi-tazminat/',
+			'en' => 'Traffic Accident Compensation for Foreign Nationals',
+			'ru' => 'Компенсация по ДТП для иностранных граждан',
+			'zh' => '外国公民交通事故赔偿',
+		),
+		'malpractice-cases-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/yanlis-tedavi-tazminati-ve-doktor-tazminat-davalari/',
+			'en' => 'Medical Malpractice Claims in Türkiye',
+			'ru' => 'Иски о врачебной ошибке в Турции',
+			'zh' => '土耳其医疗事故赔偿诉讼',
+		),
+		'plastic-surgery-malpractice-in-turkish-law' => array(
+			'url' => 'https://cindemir.av.tr/yanlis-tedavi-tazminati-ve-doktor-tazminat-davalari/',
+			'en' => 'Medical Malpractice Claims in Türkiye',
+			'ru' => 'Иски о врачебной ошибке в Турции',
+			'zh' => '土耳其医疗事故赔偿诉讼',
+		),
+		'hotel-elevator-accident-turkey-what-to-do' => array(
+			'url' => 'https://cindemir.av.tr/asansor-kazasi-tazminat-davasi/',
+			'en' => 'Elevator Accident Compensation Claims',
+			'ru' => 'Иски о компенсации при аварии лифта',
+			'zh' => '电梯事故赔偿诉讼',
+		),
+		'what-are-the-limitations-of-a-will-under-turkish-law' => array(
+			'url' => 'https://cindemir.av.tr/elektronik-ortamda-vasiyetname-mumkun-mudur/',
+			'en' => 'Wills under Turkish Law',
+			'ru' => 'Завещания по турецкому праву',
+			'zh' => '土耳其法下的遗嘱',
+		),
+		'testamentary-disposition-and-testaments-in-turkish-inheritance-law' => array(
+			'url' => 'https://cindemir.av.tr/elektronik-ortamda-vasiyetname-mumkun-mudur/',
+			'en' => 'Wills under Turkish Law',
+			'ru' => 'Завещания по турецкому праву',
+			'zh' => '土耳其法下的遗嘱',
+		),
+		'how-to-divorce-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/how-to-divorce-in-turkey/',
+			'en' => 'How to Divorce in Turkey',
+			'ru' => 'Как развестись в Турции',
+			'zh' => '如何在土耳其离婚',
+		),
+		'consensual-divorce-in-turkey-uncontested-divorce' => array(
+			'url' => 'https://cindemir.av.tr/en/consensual-divorce-in-turkey-uncontested-divorce/',
+			'en' => 'Consensual Divorce in Turkey',
+			'ru' => 'Развод по взаимному согласию в Турции',
+			'zh' => '土耳其协议离婚',
+		),
+		'consequences-of-a-divorce-decision-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/consequences-of-a-divorce-decision-in-turkey/',
+			'en' => 'Consequences of a Divorce Decision in Turkey',
+			'ru' => 'Последствия решения о разводе в Турции',
+			'zh' => '土耳其离婚判决的后果',
+		),
+		'introduction-to-jurisdiction-of-divorce-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/introduction-to-jurisdiction-of-divorce-in-turkey/',
+			'en' => 'Jurisdiction of Divorce in Turkey',
+			'ru' => 'Подсудность дел о разводе в Турции',
+			'zh' => '土耳其离婚案件的管辖权',
+		),
+		'turkish-succession-law' => array(
+			'url' => 'https://cindemir.av.tr/en/turkish-succession-law/',
+			'en' => 'Turkish Succession Law',
+			'ru' => 'Наследственное право Турции',
+			'zh' => '土耳其继承法',
+		),
+		'turkish-inheritance-law' => array(
+			'url' => 'https://cindemir.av.tr/en/turkish-inheritance-law/',
+			'en' => 'Inheritance Law of Turkey',
+			'ru' => 'Наследственное право Турции',
+			'zh' => '土耳其继承法',
+		),
+		'inheritance-investigation-in-turkey-guiding-international-heirs-through-a-complex-process' => array(
+			'url' => 'https://cindemir.av.tr/en/investigating-inherited-assets-in-turkey-key-considerations-for-heirs-and-legal-advisors/',
+			'en' => 'Investigating Inherited Assets in Turkey',
+			'ru' => 'Розыск наследственного имущества в Турции',
+			'zh' => '在土耳其调查遗产',
+		),
+		'hotel-accident-claims-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/hotel-accident-claims-in-turkey/',
+			'en' => 'Hotel Accident Claims in Turkey',
+			'ru' => 'Иски о несчастных случаях в отелях Турции',
+			'zh' => '土耳其酒店事故索赔',
+		),
+		'fatal-hotel-accidents-negligence-turkiye' => array(
+			'url' => 'https://cindemir.av.tr/en/fatal-hotel-accidents-negligence-turkiye/',
+			'en' => 'Fatal Hotel Accidents in Türkiye',
+			'ru' => 'Смертельные несчастные случаи в отелях Турции',
+			'zh' => '土耳其酒店致死事故',
+		),
+		'sales-of-real-estate-to-foreigners-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/sales-of-real-estate-to-foreigners-in-turkey/',
+			'en' => 'Sales of Real Estate to Foreigners in Turkey',
+			'ru' => 'Продажа недвижимости иностранцам в Турции',
+			'zh' => '向外国人出售土耳其不动产',
+		),
+		'debt-recovery-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/debt-recovery-in-turkey/',
+			'en' => 'Debt Collection in Turkey',
+			'ru' => 'Взыскание долгов в Турции',
+			'zh' => '土耳其债务追收',
+		),
+		'tourist-bought-misrepresented-carpet-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/tourist-bought-misrepresented-carpet-turkey/',
+			'en' => 'What Can Tourists Do After Buying a Misrepresented Carpet in Turkey?',
+			'ru' => 'What Can Tourists Do After Buying a Misrepresented Carpet in Turkey?',
+			'zh' => 'What Can Tourists Do After Buying a Misrepresented Carpet in Turkey?',
+		),
+		'tourism-law-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/tourism-law-in-turkey/',
+			'en' => 'Tourism Law in Turkey',
+			'ru' => 'Tourism Law in Turkey',
+			'zh' => 'Tourism Law in Turkey',
+		),
+		'enforcement-of-promissory-notes-bills-of-exchange-and-cheques-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/enforcement-of-promissory-notes-bills-of-exchange-and-cheques-in-turkey-2/',
+			'en' => 'Enforcement of Promissory Notes, Bills of Exchange and Cheques in Turkey',
+			'ru' => 'Enforcement of Promissory Notes, Bills of Exchange and Cheques in Turkey',
+			'zh' => 'Enforcement of Promissory Notes, Bills of Exchange and Cheques in Turkey',
+		),
+		'intentional-injury-resulting-in-death-under-turkish-criminal-law' => array(
+			'url' => 'https://cindemir.av.tr/en/intentional-injury-resulting-in-death-under-turkish-criminal-law/',
+			'en' => 'Intentional Injury Resulting in Death under Turkish Criminal Law',
+			'ru' => 'Intentional Injury Resulting in Death under Turkish Criminal Law',
+			'zh' => 'Intentional Injury Resulting in Death under Turkish Criminal Law',
+		),
+		'airport-customs-seizures-and-smuggling-offences-under-turkish-law' => array(
+			'url' => 'https://cindemir.av.tr/en/airport-customs-seizures-and-smuggling-offences-under-turkish-law/',
+			'en' => 'Airport Customs Seizures and Smuggling Offences under Turkish Law',
+			'ru' => 'Airport Customs Seizures and Smuggling Offences under Turkish Law',
+			'zh' => 'Airport Customs Seizures and Smuggling Offences under Turkish Law',
+		),
+		'criminal-record-deletion-in-turkey-for-foreign-nationals' => array(
+			'url' => 'https://cindemir.av.tr/en/criminal-record-deletion-in-turkey-for-foreign-nationals/',
+			'en' => 'Criminal Record Deletion in Turkey for Foreign Nationals',
+			'ru' => 'Criminal Record Deletion in Turkey for Foreign Nationals',
+			'zh' => 'Criminal Record Deletion in Turkey for Foreign Nationals',
+		),
+		'legal-services-for-digital-asset-businesses' => array(
+			'url' => 'https://cindemir.av.tr/en/legal-services-for-digital-asset-businesses/',
+			'en' => 'Legal Services for Digital Asset Businesses',
+			'ru' => 'Legal Services for Digital Asset Businesses',
+			'zh' => 'Legal Services for Digital Asset Businesses',
+		),
+		'exit-bans-in-turkey-a-critical-exploration-of-judicial-control' => array(
+			'url' => 'https://cindemir.av.tr/en/exit-bans-in-turkey-a-critical-exploration-of-judicial-control/',
+			'en' => 'Exit Bans in Turkey: A Critical Exploration of Judicial Control',
+			'ru' => 'Exit Bans in Turkey: A Critical Exploration of Judicial Control',
+			'zh' => 'Exit Bans in Turkey: A Critical Exploration of Judicial Control',
+		),
+		'international-death-certificate-form-c-and-procedures-for-obtaining-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/international-death-certificate-form-c-and-procedures-for-obtaining-in-turkey/',
+			'en' => 'International Death Certificate: Form C and Procedures for Obtaining in Turkey',
+			'ru' => 'International Death Certificate: Form C and Procedures for Obtaining in Turkey',
+			'zh' => 'International Death Certificate: Form C and Procedures for Obtaining in Turkey',
+		),
+		'international-marriage-certificate-form-b-turkey-marriage-records' => array(
+			'url' => 'https://cindemir.av.tr/en/international-marriage-certificate-form-b-turkey-marriage-records/',
+			'en' => 'International Marriage Certificate – Form B | Turkey | Marriage Records',
+			'ru' => 'International Marriage Certificate – Form B | Turkey | Marriage Records',
+			'zh' => 'International Marriage Certificate – Form B | Turkey | Marriage Records',
+		),
+		'form-a-document-legal-proof-of-birth-in-turkey-and-application-procedures' => array(
+			'url' => 'https://cindemir.av.tr/en/form-a-document-legal-proof-of-birth-in-turkey-and-application-procedures/',
+			'en' => 'Form A Document: Legal Proof of Birth in Turkey and Application Procedures',
+			'ru' => 'Form A Document: Legal Proof of Birth in Turkey and Application Procedures',
+			'zh' => 'Form A Document: Legal Proof of Birth in Turkey and Application Procedures',
+		),
+		'turkish-lawyer-online-consultancy' => array(
+			'url' => 'https://cindemir.av.tr/en/turkish-lawyer-online-consultancy/',
+			'en' => 'Turkish Lawyer Online Consultancy',
+			'ru' => 'Turkish Lawyer Online Consultancy',
+			'zh' => 'Turkish Lawyer Online Consultancy',
+		),
+		'inheritance-rights-for-divorced-spouses' => array(
+			'url' => 'https://cindemir.av.tr/en/inheritance-rights-for-divorced-spouses/',
+			'en' => 'Inheritance Rights for Divorced Spouses',
+			'ru' => 'Inheritance Rights for Divorced Spouses',
+			'zh' => 'Inheritance Rights for Divorced Spouses',
+		),
+		'nominee-directory-services-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/nominee-directory-services-in-turkey/',
+			'en' => 'Nominee Directory Services in Turkey',
+			'ru' => 'Nominee Directory Services in Turkey',
+			'zh' => 'Nominee Directory Services in Turkey',
+		),
+		'liquidation-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/liquidation-in-turkey/',
+			'en' => 'Liquidation in Turkey',
+			'ru' => 'Liquidation in Turkey',
+			'zh' => 'Liquidation in Turkey',
+		),
+		'nominee-director-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/nominee-director-in-turkey-2/',
+			'en' => 'Nominee Director in Turkey',
+			'ru' => 'Nominee Director in Turkey',
+			'zh' => 'Nominee Director in Turkey',
+		),
+		'offences-of-bodily-harm-under-turkish-law' => array(
+			'url' => 'https://cindemir.av.tr/en/offences-of-bodily-harm-under-turkish-law/',
+			'en' => 'Offences of Bodily Harm under Turkish Law',
+			'ru' => 'Offences of Bodily Harm under Turkish Law',
+			'zh' => 'Offences of Bodily Harm under Turkish Law',
+		),
+		're-employment-lawsuit' => array(
+			'url' => 'https://cindemir.av.tr/en/re-employment-lawsuit/',
+			'en' => 'Re-employment Lawsuit',
+			'ru' => 'Re-employment Lawsuit',
+			'zh' => 'Re-employment Lawsuit',
+		),
+		'website-legal-services' => array(
+			'url' => 'https://cindemir.av.tr/en/website-legal-services/',
+			'en' => 'Website Legal Services​',
+			'ru' => 'Website Legal Services​',
+			'zh' => 'Website Legal Services​',
+		),
+		'foreigners-and-international-protection-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/foreigners-and-international-protection-in-turkey/',
+			'en' => 'Foreigners and International Protection in Turkey',
+			'ru' => 'Foreigners and International Protection in Turkey',
+			'zh' => 'Foreigners and International Protection in Turkey',
+		),
+		'private-international-law-rules' => array(
+			'url' => 'https://cindemir.av.tr/en/private-international-law-rules/',
+			'en' => 'Private International Law Rules',
+			'ru' => 'Private International Law Rules',
+			'zh' => 'Private International Law Rules',
+		),
+		'international-private-law-and-conventions-that-turkey-is-party' => array(
+			'url' => 'https://cindemir.av.tr/en/international-private-law-and-conventions-that-turkey-is-party/',
+			'en' => 'International Private Law and Conventions that Turkey is Party',
+			'ru' => 'International Private Law and Conventions that Turkey is Party',
+			'zh' => 'International Private Law and Conventions that Turkey is Party',
+		),
+		'definition-regarding-conflict-of-laws-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/definition-regarding-conflict-of-laws-in-turkey/',
+			'en' => 'Definition Regarding Conflict of Laws in Turkey',
+			'ru' => 'Definition Regarding Conflict of Laws in Turkey',
+			'zh' => 'Definition Regarding Conflict of Laws in Turkey',
+		),
+		'trade-law-of-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/trade-law-of-turkey/',
+			'en' => 'Trade Law of Turkey',
+			'ru' => 'Trade Law of Turkey',
+			'zh' => 'Trade Law of Turkey',
+		),
+		'compensation-of-damages-for-foreign-victims-due-to-terror-under-turkish-law' => array(
+			'url' => 'https://cindemir.av.tr/en/compensation-of-damages-for-foreign-victims-due-to-terror-under-turkish-law/',
+			'en' => 'Compensation for Victims due to Terror under Turkish Law',
+			'ru' => 'Compensation for Victims due to Terror under Turkish Law',
+			'zh' => 'Compensation for Victims due to Terror under Turkish Law',
+		),
+		'wrongful-death-claim-in-turkey-under-turkish-law' => array(
+			'url' => 'https://cindemir.av.tr/en/wrongful-death-claim-in-turkey-under-turkish-law/',
+			'en' => 'Wrongful Death Claim in Turkey',
+			'ru' => 'Wrongful Death Claim in Turkey',
+			'zh' => 'Wrongful Death Claim in Turkey',
+		),
+		'statute-of-limitations-related-to-personal-injury-cases-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/statute-of-limitations-related-to-personal-injury-cases-in-turkey/',
+			'en' => 'Statute of Limitations related to Personal Injury Cases in Turkey',
+			'ru' => 'Statute of Limitations related to Personal Injury Cases in Turkey',
+			'zh' => 'Statute of Limitations related to Personal Injury Cases in Turkey',
+		),
+		'personal-injury-liability-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/personal-injury-liability-in-turkey/',
+			'en' => 'Personal Injury Liability in Turkey',
+			'ru' => 'Personal Injury Liability in Turkey',
+			'zh' => 'Personal Injury Liability in Turkey',
+		),
+		'paternity-in-turkish-law-under-new-turkish-constitution-court-decision' => array(
+			'url' => 'https://cindemir.av.tr/en/paternity-in-turkish-law-under-new-turkish-constitution-court-decision/',
+			'en' => 'Paternity Suit upon Turkish Constitution Court Decision',
+			'ru' => 'Paternity Suit upon Turkish Constitution Court Decision',
+			'zh' => 'Paternity Suit upon Turkish Constitution Court Decision',
+		),
+		'anti-dumping-measures' => array(
+			'url' => 'https://cindemir.av.tr/en/anti-dumping-measures/',
+			'en' => 'Anti-dumping Measures',
+			'ru' => 'Anti-dumping Measures',
+			'zh' => 'Anti-dumping Measures',
+		),
+		'electric-distribution-and-transmission-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/electric-distribution-and-transmission-in-turkey/',
+			'en' => 'Electric Distribution and Transmission In Turkey',
+			'ru' => 'Electric Distribution and Transmission In Turkey',
+			'zh' => 'Electric Distribution and Transmission In Turkey',
+		),
+		'direct-foreign-invesment-law-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/direct-foreign-invesment-law-in-turkey/',
+			'en' => 'Direct Foreign Invesment Law in Turkey',
+			'ru' => 'Direct Foreign Invesment Law in Turkey',
+			'zh' => 'Direct Foreign Invesment Law in Turkey',
+		),
+		'alternative-dispute-resolutions-in-turkey' => array(
+			'url' => 'https://cindemir.av.tr/en/alternative-dispute-resolutions-in-turkey/',
+			'en' => 'Alternative Dispute Resolutions In Turkey',
+			'ru' => 'Alternative Dispute Resolutions In Turkey',
+			'zh' => 'Alternative Dispute Resolutions In Turkey',
+		),
+		'turkish-procedural-law' => array(
+			'url' => 'https://cindemir.av.tr/en/turkish-procedural-law/',
+			'en' => 'Turkish Procedural Law',
+			'ru' => 'Turkish Procedural Law',
+			'zh' => 'Turkish Procedural Law',
+		),
+		'to-file-a-case-in-turkey-petition' => array(
+			'url' => 'https://cindemir.av.tr/en/to-file-a-case-in-turkey-petition/',
+			'en' => 'To file a case in Turkey (Petition)',
+			'ru' => 'To file a case in Turkey (Petition)',
+			'zh' => 'To file a case in Turkey (Petition)',
+		),
+		'resolution-in-the-course-of-litigation-proceedings-regarding-turkish-law' => array(
+			'url' => 'https://cindemir.av.tr/en/resolution-in-the-course-of-litigation-proceedings-regarding-turkish-law/',
+			'en' => 'Resolution in Litigation Proceedings under Turkish Law',
+			'ru' => 'Resolution in Litigation Proceedings under Turkish Law',
+			'zh' => 'Resolution in Litigation Proceedings under Turkish Law',
+		),
+		'interim-injunctions-in-turkish-law' => array(
+			'url' => 'https://cindemir.av.tr/en/interim-injunctions-in-turkish-law/',
+			'en' => 'Interim Injunctions In Turkish Law',
+			'ru' => 'Interim Injunctions In Turkish Law',
+			'zh' => 'Interim Injunctions In Turkish Law',
+		),
+		'narcotic-crimes-drugs-and-cordials-in-turkish-penal-code' => array(
+			'url' => 'https://cindemir.av.tr/en/narcotic-crimes-drugs-and-cordials-in-turkish-penal-code/',
+			'en' => 'Narcotic Crimes, Drugs and Cordials in Turkish Penal Code',
+			'ru' => 'Narcotic Crimes, Drugs and Cordials in Turkish Penal Code',
+			'zh' => 'Narcotic Crimes, Drugs and Cordials in Turkish Penal Code',
+		),
+		'the-scope-of-turkish-labor-law' => array(
+			'url' => 'https://cindemir.av.tr/en/the-scope-of-turkish-labor-law/',
+			'en' => 'The Scope of Turkish Labor Law',
+			'ru' => 'The Scope of Turkish Labor Law',
+			'zh' => 'The Scope of Turkish Labor Law',
+		),
+		'basic-principles-of-turkish-labor-law' => array(
+			'url' => 'https://cindemir.av.tr/en/basic-principles-of-turkish-labor-law/',
+			'en' => 'Basic Principles of Turkish Labor Law',
+			'ru' => 'Basic Principles of Turkish Labor Law',
+			'zh' => 'Basic Principles of Turkish Labor Law',
+		),
+		'the-structure-of-board-of-directors-according-to-turkish-commercial-code' => array(
+			'url' => 'https://cindemir.av.tr/en/the-structure-of-board-of-directors-according-to-turkish-commercial-code/',
+			'en' => 'Board of Directors under Turkish Commercial Code',
+			'ru' => 'Board of Directors under Turkish Commercial Code',
+			'zh' => 'Board of Directors under Turkish Commercial Code',
+		),
+	);
 
 
 }
